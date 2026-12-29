@@ -32,9 +32,10 @@ function derive() {
   const { data, today } = ctx;
   ctx.settings = cleanSettings(getPrefs() || data.settings);
   ctx.fit = fitnessSeries(data.activities, data.days[0].date, today);
-  ctx.plan = plan({ activities: data.activities, days: data.days, fit: ctx.fit, settings: ctx.settings, today, hrMax: data.profile.hrMax });
+  ctx.plan = plan({ activities: data.activities, days: data.days, fit: ctx.fit, settings: ctx.settings, today, profile: data.profile });
 }
 
+const stamp = (t) => (t && !Number.isNaN(Date.parse(t)) ? `Stand: ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t))} Uhr. ` : '');
 const current = () => (Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'uebersicht');
 function render() {
   hideTip();
@@ -44,7 +45,7 @@ function render() {
   source.className = `quelle${ctx.data.sample ? '' : ' echt'}`;
   source.replaceChildren(h('span', { class: 'dot' }), ctx.data.sample ? 'Beispieldaten' : 'Deine Daten');
   main.replaceChildren(...VIEWS[view][1](ctx).flat().filter(Boolean),
-    h('footer', null, ctx.data.sample ? 'Alle Werte sind erfunden. Deine echten Daten erscheinen erst, wenn du dich über „Beispieldaten“ oben freischaltest.' : 'Deine Daten kommen direkt aus deinem privaten Repository und werden in diesem Browser nicht gespeichert.'));
+    h('footer', null, ctx.data.sample ? 'Alle Werte sind erfunden. Deine echten Daten erscheinen erst, wenn du dich über „Beispieldaten“ oben freischaltest.' : `${stamp(ctx.data.generatedAt)}Deine Daten kommen direkt aus deinem privaten Repository und werden in diesem Browser nicht gespeichert.`));
   document.title = `${VIEWS[view][0]} | OK Garmin`;
   if (where >= 0) main.querySelectorAll('button,select,input,a')[where]?.focus({ preventScroll: true });
 }

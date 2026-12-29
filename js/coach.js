@@ -54,10 +54,10 @@ function steps(type, sport, minutes) {
   return ['Kein Training. Schlaf und Essen haben heute Vorrang.'];
 }
 
-export function session(type, sport, minutes, hrMax) {
+export function session(type, sport, minutes, profile) {
   const t = TYPES[type];
   const m = type === 'ruhe' ? 0 : Math.round(clamp(minutes, ...t.range) / 5) * 5;
-  const z = t.zones && hrMax ? hrZones(hrMax) : null;
+  const z = t.zones ? hrZones(profile) : null;
   return {
     type, sport: type === 'ruhe' ? null : type === 'kraft' ? 'kraft' : sport,
     name: t.name, minutes: m, load: Math.round((m / 60) * t.perHour),
@@ -76,7 +76,7 @@ export function phase(today, goalDate, fit) {
   return { key: 'aufbau', factor: 1.08, name: 'Aufbau', text: 'Etwas mehr als gewohnt, damit die Fitness langsam wächst.' };
 }
 
-export function plan({ activities, days, fit, settings, today, hrMax }) {
+export function plan({ activities, days, fit, settings, today, profile }) {
   const goal = GOALS[settings.goal];
   const now = fit.at(-1);
   const ready = readiness(days, now.form);
@@ -94,7 +94,7 @@ export function plan({ activities, days, fit, settings, today, hrMax }) {
   let hard = 0, strength = 0, easy = 0;
 
   const list = slots.map((date) => {
-    const make = (type, sport, min, reason) => ({ ...session(type, sport, min, hrMax), date, reason });
+    const make = (type, sport, min, reason) => ({ ...session(type, sport, min, profile), date, reason });
     if (date === settings.date) return { ...make('ruhe', null, 0, 'Dein Zieltag. Viel Erfolg!'), name: goal.name, race: true };
     if (date === today && doneToday.length) return { ...make('ruhe', null, 0, 'Das heutige Training ist erledigt. Jetzt erholen.'), done: true };
     if (!open.includes(date)) return make('ruhe', null, 0, 'Kein Trainingstag in deinen Einstellungen.');
@@ -117,7 +117,7 @@ export function plan({ activities, days, fit, settings, today, hrMax }) {
   const fixed = sum(list.filter((s) => !flex.includes(s.type)).map((s) => s.load));
   const soft = sum(list.filter((s) => flex.includes(s.type)).map((s) => s.load));
   const k = soft ? clamp((target - fixed) / soft, 0.6, 1.4) : 1;
-  const week = list.map((s) => (flex.includes(s.type) ? { ...session(s.type, s.sport, s.minutes * k, hrMax), date: s.date, reason: s.reason } : s));
+  const week = list.map((s) => (flex.includes(s.type) ? { ...session(s.type, s.sport, s.minutes * k, profile), date: s.date, reason: s.reason } : s));
   return { week, ready, phase: ph, goal, target: Math.round(target), planned: sum(week.map((s) => s.load)), why: why(days, now, ready, lastHardText(hardDays, today)) };
 }
 
@@ -140,12 +140,12 @@ function why(days, now, ready, hard) {
 }
 
 /** Kürzere und leichtere Varianten für heute */
-export function alternatives(s, hrMax) {
-  if (!s || s.type === 'ruhe') return [{ ...session('regeneration', 'rad', 30, hrMax), label: 'Wenn du dich trotzdem bewegen willst' }];
+export function alternatives(s, profile) {
+  if (!s || s.type === 'ruhe') return [{ ...session('regeneration', 'rad', 30, profile), label: 'Wenn du dich trotzdem bewegen willst' }];
   const out = [];
-  if (!['locker', 'regeneration'].includes(s.type)) out.push({ ...session('locker', s.type === 'kraft' ? 'laufen' : s.sport, 40, hrMax), label: 'Weniger Zeit oder müde Beine' });
-  else out.push({ ...session('regeneration', s.sport, 30, hrMax), label: 'Weniger Zeit oder müde Beine' });
-  if (s.type !== 'kraft') out.push({ ...session('kraft', 'kraft', 45, hrMax), label: 'Schlechtes Wetter' });
+  if (!['locker', 'regeneration'].includes(s.type)) out.push({ ...session('locker', s.type === 'kraft' ? 'laufen' : s.sport, 40, profile), label: 'Weniger Zeit oder müde Beine' });
+  else out.push({ ...session('regeneration', s.sport, 30, profile), label: 'Weniger Zeit oder müde Beine' });
+  if (s.type !== 'kraft') out.push({ ...session('kraft', 'kraft', 45, profile), label: 'Schlechtes Wetter' });
   out.push({ ...session('ruhe'), label: 'Du fühlst dich krank' });
   return out;
 }

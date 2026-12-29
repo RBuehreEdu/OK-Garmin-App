@@ -6,7 +6,7 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
 {
   "schema": 1,
   "generatedAt": "2026-01-31T05:00:00Z",
-  "profile": { "hrMax": 188, "hrRest": 48 },
+  "profile": { "hrMax": 188, "hrRest": 48, "zoneFloors": [94, 114, 133, 151, 170] },
   "settings": { "goal": "fit", "date": "", "days": [1, 2, 3, 5, 6] },  // 0 = Montag
   "activities": [{
     "id": "1", "date": "2026-01-30", "start": "18:05",

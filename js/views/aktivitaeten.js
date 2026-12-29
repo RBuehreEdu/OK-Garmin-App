@@ -26,12 +26,12 @@ export function aktivitaeten(ctx) {
 }
 
 export function activityDialog(a, ctx) {
-  const z = hrZones(ctx.data.profile.hrMax || 190), course = ctx.data.courses.find((c) => c.id === a.courseId);
+  const z = hrZones(ctx.data.profile), course = ctx.data.courses.find((c) => c.id === a.courseId);
   const facts = [['Dauer', dur(a.durationS)], ['Strecke', km(a.distanceM, 2)], [a.sport === 'rad' ? 'Geschwindigkeit' : 'Tempo', pace(a)], ['Puls im Schnitt', num(a.avgHr)], ['Höchster Puls', num(a.maxHr)], ['Leistung', isNum(a.avgPower) ? `${num(a.avgPower)} W` : '–'], ['Höhenmeter', isNum(a.ascentM) ? `${num(a.ascentM)} m` : '–'], ['Kalorien', num(a.calories)], ['Belastung', num(a.load)]].filter((f) => f[1] !== '–');
   return [
     h('header', null, h('div', null, h('h2', null, a.name), h('p', { class: 'note' }, `${sportOf(a.sport).name}, ${dFull(a.date)}${a.start ? `, ${a.start} Uhr` : ''}`)), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Schließen', onclick: () => ctx.closeDialog() }, icon('schliessen'))),
     h('div', { class: 'zahlen' }, facts.map(([l, v]) => h('div', null, h('span', null, l), h('b', null, v)))),
     course && a.track && h('section', null, h('h3', null, `Deine Runde auf ${course.name}`), golfMap(course, a.track)),
-    a.zones && sum(a.zones) > 0 && h('section', null, h('h3', null, 'Zeit in den Pulszonen'), bars(a.zones.map((v, i) => ({ name: `Zone ${i + 1}, ${z[i].lo} bis ${z[i].hi}`, value: v, color: ZONE_COLORS[i], text: `${clock(v)}` })))),
+    a.zones && sum(a.zones) > 0 && h('section', null, h('h3', null, 'Zeit in den Pulszonen'), bars(a.zones.map((v, i) => ({ name: z ? `Zone ${i + 1}, ${z[i].lo} bis ${z[i].hi}` : `Zone ${i + 1}`, value: v, color: ZONE_COLORS[i], text: `${clock(v)}` })))),
   ];
 }
