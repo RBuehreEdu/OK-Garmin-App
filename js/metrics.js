@@ -116,10 +116,12 @@ export function readiness(days, form) {
   return { score: Math.round(sum(parts.map((p) => p.score * p.weight)) / w), parts };
 }
 
-export const hrZones = (hrMax) =>
-  [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1]].map(([a, b], i) => ({
-    zone: i + 1, lo: Math.round(hrMax * a) + (i ? 1 : 0), hi: Math.round(hrMax * b),
-  }));
+/** Pulszonen: die in Garmin eingestellten, sonst Anteile vom Höchstpuls */
+export function hrZones({ hrMax, zoneFloors } = {}) {
+  if (!hrMax) return null;
+  const lo = zoneFloors || [0.5, 0.6, 0.7, 0.8, 0.9].map((p, i) => Math.round(hrMax * p) + (i ? 1 : 0));
+  return lo.map((v, i) => ({ zone: i + 1, lo: v, hi: i < 4 ? lo[i + 1] - 1 : Math.max(hrMax, v) }));
+}
 
 export const isHard = (a) => {
   const z = a.zones;

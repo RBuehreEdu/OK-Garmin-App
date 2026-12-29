@@ -10,7 +10,7 @@ const T = '2026-12-29';
 const setup = (t = T, patch = {}) => {
   const d = normalize(sampleData(t), t);
   const fit = fitnessSeries(d.activities, d.days[0].date, t);
-  return { d, fit, p: plan({ activities: d.activities, days: d.days, fit, settings: { ...d.settings, ...patch }, today: t, hrMax: d.profile.hrMax }) };
+  return { d, fit, p: plan({ activities: d.activities, days: d.days, fit, settings: { ...d.settings, ...patch }, today: t, profile: d.profile }) };
 };
 
 test('Datumsrechnung übersteht Zeitumstellung und Jahreswechsel', () => {
@@ -56,7 +56,7 @@ test('Plan: harte Einheiten mit Abstand, nur an Trainingstagen, an jedem Wochent
 test('Plan kommt mit null Trainingstagen und leeren Daten zurecht', () => {
   assert.ok(setup(T, { days: [] }).p.week.every((s) => s.type === 'ruhe'));
   const d = normalize({ schema: 1, activities: [], days: [] }, T), fit = fitnessSeries([], T, T);
-  const p = plan({ activities: [], days: d.days, fit, settings: d.settings, today: T, hrMax: null });
+  const p = plan({ activities: [], days: d.days, fit, settings: d.settings, today: T, profile: d.profile });
   assert.equal(p.ready, null);
   assert.equal(p.week.length, 7);
 });
@@ -103,3 +103,10 @@ test('Golf: 18 Bahnen gespielt, bei 9 Loch nur die ersten neun', () => {
   }
 });
 test('Punkt in Fläche', () => { const q = [[0, 0], [0, 2], [2, 2], [2, 0]]; assert.ok(inside([1, 1], q)); assert.ok(!inside([3, 1], q)); });
+
+import { hrZones } from '../js/metrics.js';
+test('Pulszonen: Garmin-Werte gehen vor, ohne Höchstpuls keine Zonen', () => {
+  assert.deepEqual(hrZones({ hrMax: 188 }).map((z) => [z.lo, z.hi]), [[94, 113], [114, 132], [133, 150], [151, 169], [170, 188]]);
+  assert.deepEqual(hrZones({ hrMax: 185, zoneFloors: [100, 120, 140, 155, 170] })[1], { zone: 2, lo: 120, hi: 139 });
+  assert.equal(hrZones({ hrMax: null }), null);
+});

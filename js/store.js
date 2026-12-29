@@ -46,7 +46,9 @@ const pos = (v) => (isNum(v) && v >= 0 ? v : null);
 /** Prüft und ergänzt Rohdaten, damit die Ansichten sich auf das Format verlassen können. */
 export function normalize(raw, today) {
   if (!raw || raw.schema !== 1 || !Array.isArray(raw.activities) || !Array.isArray(raw.days)) throw new Error('Das Datenformat passt nicht zu dieser Version der Webseite.');
-  const profile = { hrMax: pos(raw.profile?.hrMax) || null, hrRest: pos(raw.profile?.hrRest) || null };
+  const floors = raw.profile?.zoneFloors;
+  const profile = { hrMax: pos(raw.profile?.hrMax) || null, hrRest: pos(raw.profile?.hrRest) || null,
+    zoneFloors: Array.isArray(floors) && floors.length === 5 && floors.every((v, i) => pos(v) && (!i || v > floors[i - 1])) ? floors : null };
   const courses = (Array.isArray(raw.courses) ? raw.courses : []).map(cleanCourse).filter(Boolean);
   const activities = raw.activities.filter((a) => a && isDay(a.date) && a.date <= today).map((a, i) => {
     const o = {
