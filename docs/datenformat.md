@@ -1,0 +1,38 @@
+# Datenformat
+
+Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`. Fehlende Werte dürfen `null` sein oder ganz fehlen. `js/store.js` prüft alles beim Laden.
+
+```jsonc
+{
+  "schema": 1,
+  "generatedAt": "2026-01-31T05:00:00Z",
+  "profile": { "hrMax": 188, "hrRest": 48 },
+  "settings": { "goal": "fit", "date": "", "days": [1, 2, 3, 5, 6] },  // 0 = Montag
+  "activities": [{
+    "id": "1", "date": "2026-01-30", "start": "18:05",
+    "sport": "laufen",          // laufen, rad, schwimmen, golf, kraft, sonstiges
+    "name": "Lockerer Lauf",
+    "durationS": 2700, "distanceM": 8000, "ascentM": 60,
+    "avgHr": 138, "maxHr": 155, "avgPower": null, "calories": 480,
+    "load": null,               // fehlt der Wert, wird er aus Dauer und Puls berechnet
+    "zones": [300, 1900, 400, 100, 0],                 // Sekunden in Zone 1 bis 5
+    "track": [[55.0, 4.0, 0], [55.0001, 4.0002, 12]]   // Breite, Länge, Sekunden; nur für Wanderungen nötig
+  }],
+  "days": [{
+    "date": "2026-01-30",
+    "sleepS": 27000, "deepS": 4800, "lightS": 16200, "remS": 6000, "awakeS": 1500, "sleepScore": 80,
+    "hrv": 62, "restHr": 49, "stress": 30, "bbHigh": 85, "bbLow": 20, "steps": 9000,
+    "weight": 75.4, "bodyFat": 16, "vo2maxRun": 47, "vo2maxBike": 49
+  }],
+  "courses": [{
+    "id": "platz", "name": "Mein Golfplatz", "source": "© OpenStreetMap-Mitwirkende",
+    "outlines": [[[55.0, 4.0], [55.01, 4.0], [55.01, 4.01]]],
+    "holes": [{ "ref": 1, "par": 4, "line": [[55.0, 4.0], [55.003, 4.001]] }],
+    "fairways": [], "greens": [], "tees": [], "bunkers": [], "water": [], "woods": [], "paths": []
+  }]
+}
+```
+
+## Golf-Erkennung
+
+Eine Einheit der Sportart `sonstiges` oder `golf` gilt als Golfrunde, wenn mindestens 60 % der Spurpunkte innerhalb der Umrisse eines hinterlegten Platzes liegen. Andere Wanderungen bleiben Wanderungen.

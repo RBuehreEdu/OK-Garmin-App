@@ -1,0 +1,86 @@
+import { h, icon } from './dom.js';
+import { today as todayKey, addDays } from './format.js';
+import { fitnessSeries } from './metrics.js';
+import { cleanSettings, plan } from './coach.js';
+import { sampleData } from './sample.js';
+import { clearAccess, fetchPrivate, getAccess, getPrefs, normalize, setAccess, setPrefs } from './store.js';
+import { hideTip, mountTip } from './charts.js';
+
+import { uebersicht } from './views/uebersicht.js';
+import { activityDialog, aktivitaeten } from './views/aktivitaeten.js';
+import { kalender } from './views/kalender.js';
+import { koerper } from './views/koerper.js';
+import { leistung } from './views/leistung.js';
+import { golf } from './views/golf.js';
+import { training } from './views/training.js';
+
+const VIEWS = { uebersicht: ['Übersicht', uebersicht], aktivitaeten: ['Aktivitäten', aktivitaeten], kalender: ['Kalender', kalender], koerper: ['Körper', koerper], leistung: ['Leistung', leistung], golf: ['Golf', golf], training: ['Training', training] };
+const main = document.getElementById('main'), tabs = document.getElementById('tabs'), source = document.getElementById('quelle');
+const dialog = h('dialog', { onclick: (e) => { if (e.target === dialog) dialog.close(); } });
+document.body.append(dialog); mountTip();
+
+const ctx = { range: 90, today: todayKey() };
+ctx.inRange = (list) => { const from = addDays(ctx.today, 1 - ctx.range); return list.filter((x) => x.date >= from); };
+ctx.setRange = (r) => { ctx.range = r; render(); };
+ctx.render = () => render();
+ctx.closeDialog = () => dialog.close();
+ctx.openActivity = (a) => { hideTip(); dialog.replaceChildren(...activityDialog(a, ctx).filter(Boolean)); dialog.showModal(); };
+ctx.saveSettings = (s) => { setPrefs(cleanSettings(s)); derive(); render(); };
+
+function setData(raw) { ctx.data = normalize(raw, ctx.today); derive(); }
+function derive() {
+  const { data, today } = ctx;
+  ctx.settings = cleanSettings(getPrefs() || data.settings);
+  ctx.fit = fitnessSeries(data.activities, data.days[0].date, today);
+  ctx.plan = plan({ activities: data.activities, days: data.days, fit: ctx.fit, settings: ctx.settings, today, hrMax: data.profile.hrMax });
+}
+
+const current = () => (Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'uebersicht');
+function render() {
+  hideTip();
+  ctx.rangeName = { 30: '30 Tagen', 90: '90 Tagen', 180: '6 Monaten', 365: '1 Jahr' }[ctx.range];
+  const view = current(), focus = document.activeElement, where = main.contains(focus) ? [...main.querySelectorAll('button,select,input,a')].indexOf(focus) : -1;
+  tabs.replaceChildren(...Object.entries(VIEWS).map(([k, [name]]) => h('a', { href: `#${k}`, 'aria-current': k === view ? 'page' : null }, icon(k), name)));
+  source.className = `quelle${ctx.data.sample ? '' : ' echt'}`;
+  source.replaceChildren(h('span', { class: 'dot' }), ctx.data.sample ? 'Beispieldaten' : 'Deine Daten');
+  main.replaceChildren(...VIEWS[view][1](ctx).flat().filter(Boolean),
+    h('footer', null, ctx.data.sample ? 'Alle Werte sind erfunden. Deine echten Daten erscheinen erst, wenn du dich über „Beispieldaten“ oben freischaltest.' : 'Deine Daten kommen direkt aus deinem privaten Repository und werden in diesem Browser nicht gespeichert.'));
+  document.title = `${VIEWS[view][0]} | OK Garmin`;
+  if (where >= 0) main.querySelectorAll('button,select,input,a')[where]?.focus({ preventScroll: true });
+}
+
+function accessDialog(message) {
+  const saved = getAccess(), error = h('p', { class: 'fehler', role: 'alert', hidden: !message }, message);
+  const close = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Schließen', onclick: () => dialog.close() }, icon('schliessen'));
+  if (!ctx.data.sample) {
+    dialog.replaceChildren(h('header', null, h('h2', null, 'Deine Daten sind verbunden'), close), h('p', null, 'Wenn du dich abmeldest, löscht dieser Browser den Schlüssel und zeigt wieder Beispieldaten.'),
+      h('section', null, h('button', { class: 'knopf', type: 'button', onclick: () => { clearAccess(); setData(sampleData(ctx.today)); dialog.close(); render(); } }, 'Abmelden')));
+    dialog.showModal(); return;
+  }
+  const repo = h('input', { id: 'repo', value: saved?.repo || 'RBuehreEdu/OK-Garmin', autocomplete: 'off', spellcheck: 'false', required: true });
+  const token = h('input', { id: 'token', type: 'password', autocomplete: 'off', spellcheck: 'false', required: true });
+  const remember = h('input', { id: 'merken', type: 'checkbox' }), go = h('button', { class: 'knopf haupt', type: 'submit' }, 'Freischalten');
+  const submit = async (e) => {
+    e.preventDefault(); error.hidden = true; go.disabled = true; go.textContent = 'Wird geladen …';
+    try {
+      const access = { repo: repo.value.trim(), token: token.value.trim() };
+      setData(await fetchPrivate(access)); setAccess(access, remember.checked); dialog.close(); render();
+    } catch (err) { error.textContent = err.message; error.hidden = false; } finally { go.disabled = false; go.textContent = 'Freischalten'; }
+  };
+  dialog.replaceChildren(h('header', null, h('div', null, h('h2', null, 'Eigene Daten freischalten'), h('p', { class: 'note' }, 'Du siehst gerade erfundene Beispieldaten.')), close),
+    h('form', { onsubmit: submit }, error,
+      h('label', null, 'Privates Daten-Repository', repo), h('label', null, 'Zugangsschlüssel von GitHub, nur mit Leserecht', token),
+      h('label', { class: 'hak' }, remember, 'Auf diesem Gerät angemeldet bleiben'), h('div', { class: 'reihe' }, go)),
+    h('section', null, h('h3', null, 'Wo bekomme ich den Schlüssel?'), h('p', { class: 'note' }, 'Lege bei GitHub einen „Fine-grained token“ an. Wähle unter „Only select repositories“ nur dein Daten-Repository und unter „Contents“ das Recht „Read-only“. Der Schlüssel geht nur an GitHub und bleibt in diesem Browser.'), h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener noreferrer' }, 'Schlüssel bei GitHub anlegen')));
+  dialog.showModal();
+}
+
+source.addEventListener('click', () => accessDialog());
+addEventListener('hashchange', () => { if (dialog.open) dialog.close(); render(); scrollTo(0, 0); main.focus({ preventScroll: true }); });
+addEventListener('scroll', hideTip, { passive: true });
+// Bleibt die Seite über Mitternacht offen, zählt ab dem Zurückkehren der neue Tag.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && todayKey() !== ctx.today) location.reload(); });
+
+setData(sampleData(ctx.today)); render();
+const access = getAccess();
+if (access?.token) fetchPrivate(access).then((raw) => { setData(raw); render(); }).catch((err) => accessDialog(err.message));
