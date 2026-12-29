@@ -31,7 +31,7 @@ const S = {
   swim: ['Schwimmen Technik', 'schwimmen', 'schwimmen', 42, 128, 0.72],
   golf: ['Wanderung', 'sonstiges', 'golf', 235, 98, 0],
   hike: ['Wanderung', 'sonstiges', 'locker', 170, 108, 1.15],
-  soccer: ['Fußball', 'sonstiges', 'schwelle', 70, 150, 1.6],
+  soccer: ['Fußball', 'fussball', 'schwelle', 70, 150, 1.6],
 };
 
 export function sampleData(today) {

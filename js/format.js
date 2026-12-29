@@ -61,6 +61,7 @@ export const SPORTS = {
   schwimmen: { name: 'Schwimmen', color: '#00a888' },
   golf: { name: 'Golf', color: '#d28e05' },
   kraft: { name: 'Kraft', color: '#e24d8b' },
+  fussball: { name: 'Fußball', color: '#9887ef' },
   sonstiges: { name: 'Sonstiges', color: '#7d879b' },
 };
 export const sportOf = (key) => (Object.hasOwn(SPORTS, key) ? SPORTS[key] : SPORTS.sonstiges);

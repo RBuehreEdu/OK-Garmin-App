@@ -10,7 +10,7 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
   "settings": { "goal": "fit", "date": "", "days": [1, 2, 3, 5, 6] },  // 0 = Montag
   "activities": [{
     "id": "1", "date": "2026-01-30", "start": "18:05",
-    "sport": "laufen",          // laufen, rad, schwimmen, golf, kraft, sonstiges
+    "sport": "laufen",          // laufen, rad, schwimmen, golf, kraft, fussball, sonstiges
     "name": "Lockerer Lauf",
     "durationS": 2700, "distanceM": 8000, "ascentM": 60,
     "avgHr": 138, "maxHr": 155, "avgPower": null, "calories": 480,

@@ -157,7 +157,7 @@ export function forecast(fit, week, goalDate, horizon = 42) {
   const end = raceDay && diffDays(now.date, raceDay) <= 180 ? raceDay : addDays(now.date, horizon);
   const planned = new Map(week.map((s) => [s.date, s.load]));
   const future = [];
-  let base = now.ctl;
+  let base = Math.max(now.ctl, 120 / 7); // so viel plant der Wochenplan mindestens
   for (let i = 1, d = addDays(now.date, 1); d <= end; i++, d = addDays(d, 1)) {
     const wk = Math.floor(i / 7);
     const left = raceDay ? diffDays(d, raceDay) : 99;
