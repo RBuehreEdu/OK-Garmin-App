@@ -32,7 +32,7 @@ export function golf(ctx) {
   const course = ctx.data.courses.find((c) => c.id === round.courseId), holes = roundStats(round.track, course), played = holes.filter((x) => x.played), cut = `${Number(ctx.today.slice(0, 4))}-01-01`, year = rounds.filter((a) => a.date >= cut);
   const timed = played.filter((x) => x.seconds);
   return [
-    head(`${year.length} Golfrunden in diesem Jahr`, `${km(sum(year.map((a) => a.distanceM)), 0)} zu Fuß auf dem Platz, im Schnitt ${dur(mean(year.map((a) => a.durationS)))} pro Runde.`,
+    head(`${year.length === 1 ? '1 Golfrunde' : `${year.length} Golfrunden`} in diesem Jahr`, `${km(sum(year.map((a) => a.distanceM)), 0)} zu Fuß auf dem Platz, im Schnitt ${dur(mean(year.map((a) => a.durationS)))} pro Runde.`,
       h('select', { 'aria-label': 'Runde', style: { width: 'auto' }, onchange: (e) => { picked = e.target.value; ctx.render(); } }, rounds.slice(0, 60).map((a) => h('option', { value: a.id, selected: a === round }, `${dFull(a.date)}, ${km(a.distanceM)}`)))),
     h('div', { class: 'grid' },
       tile(course.name, { span: 'w8', note: `Deine Spur vom ${dFull(round.date)}`, legend: legend([{ name: 'Deine Spur', color: '#ffd166', line: true }, { name: 'Fairway', color: '#2f6d47' }, { name: 'Grün', color: '#7fce86' }, { name: 'Bunker', color: '#e3d3a2' }, { name: 'Wasser', color: '#2f6fa8' }]) }, golfMap(course, round.track), course.source && h('p', { class: 'note' }, `Plan: ${course.source}`)),
