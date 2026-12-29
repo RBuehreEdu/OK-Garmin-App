@@ -44,8 +44,9 @@ function render() {
   tabs.replaceChildren(...Object.entries(VIEWS).map(([k, [name]]) => h('a', { href: `#${k}`, 'aria-current': k === view ? 'page' : null }, icon(k), name)));
   source.className = `quelle${ctx.data.sample ? '' : ' echt'}`;
   source.replaceChildren(h('span', { class: 'dot' }), ctx.data.sample ? 'Beispieldaten' : 'Deine Daten');
+  ctx.fuss = null;
   main.replaceChildren(...VIEWS[view][1](ctx).flat().filter(Boolean),
-    h('footer', null, ctx.data.sample ? 'Alle Werte sind erfunden. Deine echten Daten erscheinen erst, wenn du dich über „Beispieldaten“ oben freischaltest.' : `${stamp(ctx.data.generatedAt)}Deine Daten kommen direkt aus deinem privaten Repository und werden in diesem Browser nicht gespeichert.`));
+    h('footer', null, ctx.fuss ? ctx.fuss : ctx.data.sample ? 'Alle Werte sind erfunden. Deine echten Daten erscheinen erst, wenn du dich über „Beispieldaten“ oben freischaltest.' : `${stamp(ctx.data.generatedAt)}Deine Daten kommen direkt aus deinem privaten Repository und werden in diesem Browser nicht gespeichert.`));
   document.title = `${VIEWS[view][0]} | OK Garmin`;
   if (where >= 0) main.querySelectorAll('button,select,input,a')[where]?.focus({ preventScroll: true });
 }
