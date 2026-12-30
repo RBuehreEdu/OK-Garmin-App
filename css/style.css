@@ -1,5 +1,5 @@
 @font-face{font-family:Geist;src:url(../fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--nacht:#080f1c;--glas:rgba(13,22,40,.56);--glas-fest:#111b2d;--ink:#f1f5fb;--ink2:#b3bfd2;--ink3:#8d9ab0;--linie:rgba(190,210,240,.13);--blau:#6fb0fb;--gut:#38c95a;--warn:#fbb315;--r:18px}
+:root{color-scheme:dark;--nacht:#080f1c;--glas:rgba(13,22,40,.56);--glas-fest:#111b2d;--ink:#f1f5fb;--ink2:#b3bfd2;--ink3:#8d9ab0;--linie:rgba(190,210,240,.13);--blau:#6fb0fb;--gut:#38c95a;--warn:#fbb315;--logo-a:#338ced;--logo-b:#ffb27a;--r:18px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--nacht);-webkit-text-size-adjust:100%}
@@ -11,7 +11,10 @@ a{color:var(--blau)}
 :focus-visible{outline:2px solid var(--blau);outline-offset:2px}
 .icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .top{display:flex;align-items:center;gap:20px;padding:14px max(20px,calc((100vw - 1480px)/2));position:sticky;top:0;z-index:5;background:linear-gradient(rgba(8,15,28,.88),rgba(8,15,28,.62) 75%,transparent)}
-.marke{font-weight:650;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;font-size:29px;line-height:1;letter-spacing:-.045em;white-space:nowrap;border-radius:12px;flex:none}
+.logo svg{height:48px;width:86px;flex:none;overflow:visible}.logo svg *{stroke-linecap:round;stroke-linejoin:round}
+.logo-bahn,.logo-ring,.logo-k,.logo-auf{fill:none;stroke-width:6.5}.logo-bahn{stroke:rgba(190,210,240,.16)}.logo-ring{stroke:url(#logo-glut);stroke-dasharray:87 100}.logo-k{stroke:var(--ink)}.logo-auf{stroke:var(--logo-b)}
+.logo-berg{fill:var(--logo-a)}.logo-schnee{fill:var(--ink)}.logo-sonne{fill:var(--ink)}
 .tabs{display:flex;gap:2px;margin-inline:auto}
 .tabs a{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:12px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px}
 .tabs a:hover{color:var(--ink)}
@@ -123,6 +126,8 @@ progress{appearance:none;width:100%;height:8px;border:0;border-radius:4px;backgr
 .link{background:none;border:0;padding:0;color:var(--blau);font-size:13.5px}
 footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0 1px 10px rgba(8,15,28,.9)}
 @media(max-width:1180px){.tabs a{padding:9px 10px}.tabs .icon{display:none}.tile,.w3,.w5,.w7{grid-column:span 6}.w8,.w12{grid-column:span 12}.hoch{grid-row:auto}}
+@media(max-width:1180px){.logo{font-size:23px;gap:7px}.logo svg{height:38px;width:68px}}
+@media(min-width:761px) and (max-width:940px){.logo span{display:none}}
 @media(max-width:980px){.buehne{grid-template-columns:1fr}.messung{columns:1}}
 @media(max-width:760px){
 .zwei,.laeuft{grid-template-columns:1fr}.film{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}.film button{flex:0 0 118px;scroll-snap-align:start}.laeuft>div:last-child{order:-1}.spieler{width:min(100%,calc(62vh*var(--v)))}.ablage{padding:18px}
@@ -136,4 +141,5 @@ footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0
 .woche{grid-template-columns:1fr;gap:6px}.woche>button{min-height:0;display:grid;grid-template-columns:86px 1fr;gap:0 12px}.woche .art{grid-column:2}
 .akt .weg{display:none}.akt td .name span:last-child{white-space:normal}.akt th,.akt td{padding-right:8px}dialog{padding:18px}}
 @media(prefers-reduced-motion:no-preference){.dim,.tile,.knopf,.tag{transition:opacity .12s,background .12s}}
+@media(prefers-reduced-motion:no-preference){.logo-ring{animation:logo-runde 1.1s cubic-bezier(.3,.7,.2,1) backwards}.logo-sonne{animation:logo-sonne .3s .95s backwards}@keyframes logo-runde{from{stroke-dasharray:0 100}}@keyframes logo-sonne{from{opacity:0}}}
 @media(forced-colors:active){.tile{border:1px solid}}
