@@ -56,11 +56,11 @@ export const pace = (a) => {
 };
 
 export const SPORTS = {
-  laufen: { name: 'Laufen', color: '#338ced' },
-  rad: { name: 'Radfahren', color: '#e76624' },
-  schwimmen: { name: 'Schwimmen', color: '#00a888' },
-  golf: { name: 'Golf', color: '#d28e05' },
-  kraft: { name: 'Kraft', color: '#e24d8b' },
+  laufen: { name: 'Laufen', color: '#ffcf33' },
+  rad: { name: 'Radfahren', color: '#3f8dff' },
+  schwimmen: { name: 'Schwimmen', color: '#7fe3ff' },
+  golf: { name: 'Golf', color: '#eef2f8' },
+  kraft: { name: 'Kraft', color: '#ff4fb0' },
   fussball: { name: 'Fußball', color: '#9887ef' },
   sonstiges: { name: 'Sonstiges', color: '#7d879b' },
 };

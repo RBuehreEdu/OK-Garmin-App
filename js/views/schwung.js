@@ -9,7 +9,7 @@ import { archiv, neueId, packe } from '../schwungarchiv.js';
 import { getAccess } from '../store.js';
 import { segment } from './teile.js';
 
-const FARBE = { links: '#ffd166', rechts: '#6fb0fb', mitte: '#f1f5fb', auf: '#6fb0fb', ab: '#ffd166', kopf: '#338ced', becken: '#d28e05', hand: '#00a888' };
+const FARBE = { links: '#ffd166', rechts: '#6fb0fb', mitte: '#f1f5fb', auf: '#6fb0fb', ab: '#ffd166', kopf: '#338ced', becken: '#ff9d4a', hand: '#ff4fb0' };
 const GROESSE = 'ok-garmin.groesse';
 const merke = { get: () => { try { return Number(localStorage.getItem(GROESSE)) || null; } catch { return null; } }, set: (v) => { try { localStorage.setItem(GROESSE, v); } catch { /* nur für diesen Besuch */ } } };
 

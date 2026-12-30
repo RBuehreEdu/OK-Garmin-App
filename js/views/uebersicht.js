@@ -4,16 +4,16 @@ import { addDays, dShort, dFull, dur, num, signed, dLong, diffDays, units } from
 import { baseline, formState, isNum, mean, weekly, sum } from '../metrics.js';
 import { head, rangePicker, figure, stand, activityRow, bySport, sportParts } from './teile.js';
 
-const SCHNEE = '#e6eefb', PINK = '#e24d8b', BLAU = '#338ced';
+const WEISS = '#f1f5fb', HELLBLAU = '#4fb4ff', GELB = '#ffcf33';
 
 export function fitnessTile(ctx, span = 'w8') {
   const fit = ctx.inRange(ctx.fit), now = ctx.fit.at(-1);
   return tile('Fitness, Ermüdung und Form', { span, note: 'Aus der Belastung deiner Einheiten berechnet',
     table: () => ({ head: ['Tag', 'Belastung', 'Fitness', 'Ermüdung', 'Form'], rows: fit.toReversed().map((d) => [dShort(d.date), num(d.load), num(d.ctl, 1), num(d.atl, 1), signed(d.form, 1)]) }) },
-  h('div', { class: 'zahlen' }, figure('Fitness (42 Tage)', num(now.ctl), null, SCHNEE), figure('Ermüdung (7 Tage)', num(now.atl), null, PINK), figure('Form', signed(now.form, 1), null, BLAU)),
+  h('div', { class: 'zahlen' }, figure('Fitness (42 Tage)', num(now.ctl), null, WEISS), figure('Ermüdung (7 Tage)', num(now.atl), null, HELLBLAU), figure('Form', signed(now.form, 1), null, GELB)),
   timeChart({ label: 'Verlauf von Fitness, Ermüdung und Form', dates: fit.map((d) => d.date), panels: [
-    { height: 170, series: [{ name: 'Ermüdung', color: PINK, values: fit.map((d) => d.atl) }, { name: 'Fitness', color: SCHNEE, values: fit.map((d) => d.ctl) }] },
-    { height: 78, zero: true, fmt: (v) => signed(v), series: [{ name: 'Form', color: BLAU, values: fit.map((d) => d.form), area: true, fmt: (v) => signed(v, 1) }] }] }));
+    { height: 170, series: [{ name: 'Ermüdung', color: HELLBLAU, values: fit.map((d) => d.atl) }, { name: 'Fitness', color: WEISS, values: fit.map((d) => d.ctl) }] },
+    { height: 78, zero: true, fmt: (v) => signed(v), series: [{ name: 'Form', color: GELB, values: fit.map((d) => d.form), area: true, fmt: (v) => signed(v, 1) }] }] }));
 }
 
 export function sentence(ctx) {
@@ -30,7 +30,7 @@ export function uebersicht(ctx) {
   const vital = (label, key, unit, digits, good) => {
     const vals = data.days.slice(-14).map((d) => d[key]), b = baseline(data.days.map((d) => d[key])).at(-1), v = last[key];
     const state = !isNum(v) ? ['keine Daten für heute', 'info'] : !b ? ['noch kein Normalbereich', 'info'] : v < b.lo ? ['unter deinem Normalbereich', good === 'low' ? 'good' : 'warn'] : v > b.hi ? ['über deinem Normalbereich', good === 'low' ? 'warn' : 'good'] : ['in deinem Normalbereich', 'good'];
-    return h('div', null, h('span', null, label), h('p', { class: 'zahl' }, key === 'sleepS' ? dur(v).replace(' h', '') : num(v, digits), h('small', null, unit)), stand(...state), spark(vals, BLAU));
+    return h('div', null, h('span', null, label), h('p', { class: 'zahl' }, key === 'sleepS' ? dur(v).replace(' h', '') : num(v, digits), h('small', null, unit)), stand(...state), spark(vals, GELB));
   };
   return [
     head(sentence(ctx), `${dLong(today)}. ${units(acts.length)} und ${dur(sum(acts.map((a) => a.durationS)))} Training in diesem Zeitraum.${left > 0 ? ` Noch ${left} Tage bis ${plan.goal.name}.` : ` Ziel: ${plan.goal.name}.`}`, rangePicker(ctx)),

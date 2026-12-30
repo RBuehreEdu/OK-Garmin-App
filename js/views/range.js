@@ -6,7 +6,7 @@ import { isNum, sum } from '../metrics.js';
 import { IDEAL, WERTE, average, findings, spread, thirds } from '../range.js';
 import { head, figure } from './teile.js';
 
-const FARBE = '#d28e05', FARBE2 = '#6fb0fb';
+const FARBE = '#ffcf33', FARBE2 = '#4fb4ff';
 const show = (w, v, unit = true) => (isNum(v) ? `${num(v * (w.scale || 1), w.digits)}${unit ? w.unit : ''}` : '–');
 const W = Object.fromEntries(WERTE.map((w) => [w.key, w]));
 
