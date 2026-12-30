@@ -1,6 +1,7 @@
 // Datenquelle: Beispieldaten oder die private Datei im Daten-Repository.
 // Der Zugangsschlüssel liegt nur in diesem Browser. Trainingsdaten werden nie
-// gespeichert, sondern bei jedem Öffnen frisch geladen.
+// gespeichert, sondern bei jedem Öffnen frisch geladen. Was du selbst zum Golf
+// einträgst, verwaltet js/golfbuch.js.
 import { addDays } from './format.js';
 import { isNum, loadFromHr } from './metrics.js';
 import { cleanSettings } from './coach.js';

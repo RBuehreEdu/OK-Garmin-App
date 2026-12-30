@@ -9,7 +9,7 @@ Persönliche Webseite für Training, Körperwerte und Golf. Kein Build-Schritt: 
 | Kalender | Monat mit Vergangenem und Geplantem, Jahresübersicht |
 | Körper | Schlaf, HRV, Ruhepuls, Body Battery, Stress, Gewicht, Schritte |
 | Leistung | VO₂max, mögliche Laufzeiten, Pulszonen, Monatsumfang, Bestwerte |
-| Golf | Wanderungen auf einem Golfplatz als Spur auf dem Platzplan, dazu Schwunganalyse aus einem eigenen Video |
+| Golf | Wanderungen auf einem Golfplatz als Spur auf dem Platzplan, Scorekarte mit geschätzten Schlägen, Historie je Bahn, dazu Schwunganalyse aus einem eigenen Video |
 | Training | Vorschlag für heute, Wochenplan, Prognose, Ziel und Trainingstage |
 
 ## Datenschutz
@@ -17,10 +17,17 @@ Persönliche Webseite für Training, Körperwerte und Golf. Kein Build-Schritt: 
 Dieses Repository ist **öffentlich**. Hier liegen nur die Webseite und erfundene Beispieldaten (`js/sample.js`, `js/sample-golf.js`).
 
 - Echte Trainingsdaten, GPS-Spuren und Pläne von Golfplätzen gehören nur in das private Daten-Repository. Auch ein Platzplan verrät, wo jemand wohnt.
-- Die Webseite lädt die Daten erst nach dem Freischalten mit einem GitHub-Schlüssel, der nur dieses eine Repository lesen darf. Er bleibt im Browser und geht nur an `api.github.com`. Die Content-Security-Policy in `index.html` sperrt alle anderen Ziele.
+- Die Webseite lädt die Daten erst nach dem Freischalten mit einem GitHub-Schlüssel, der nur für dieses eine Repository gilt. Er bleibt im Browser und geht nur an `api.github.com`. Die Content-Security-Policy in `index.html` sperrt alle anderen Ziele.
+- Eigene Golfeinträge (Schläge, Mitspieler, Handicap) stehen im Browser und, wenn der Schlüssel schreiben darf, als `data/golf.json` im privaten Daten-Repository. Mit Leserecht bleiben sie nur im Browser.
 - Golfvideos bleiben auf dem Gerät. Die Schwunganalyse öffnet sie nur im Browser und speichert weder Video noch Ergebnis.
 - MediaPipe möchte Nutzungsdaten an `odml.pa.googleapis.com` senden. Die Content-Security-Policy verhindert das. `connect-src` darf deshalb nicht für fremde Ziele geöffnet werden.
 - Der Garmin-Schlüssel hat auf dieser Webseite nichts verloren. Er gehört als Secret in das Daten-Repository.
+
+## Schläge schätzen
+
+`js/schlaege.js` ordnet die Spur den Bahnen zu und sucht Halte: Stellen, an denen die Uhr mindestens 12 Sekunden keine Schritte oder kaum Bewegung meldet. Schläge = Abschlag + Halte bis zum Grün + zwei Putts. Bei mehreren Spielern zählt jeder Halt weniger, Par und Handicap dafür mehr. Die Gewichte sind Annahmen und nicht an echten Scorekarten geeicht. Bestätigte Werte verschieben künftige Schätzungen nach und nach in deine Richtung. Nicht erkennbar sind Strafschläge und die Zahl der Putts.
+
+`js/golfbuch.js` speichert und gleicht Einträge zwischen Geräten ab, `js/views/scorekarte.js` zeigt sie an.
 
 ## Schwunganalyse
 

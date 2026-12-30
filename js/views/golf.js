@@ -1,16 +1,17 @@
 import { h, s, icon, tile, empty, dataTable, legend } from '../dom.js';
 import { showTip, hideTip, columnChart } from '../charts.js';
 import { clock, dShort, dFull, dur, km, num } from '../format.js';
-import { projector, roundStats } from '../golf.js';
+import { projector } from '../golf.js';
 import { courseCanvas, smoothPath } from '../karte.js';
 import { mean, sum } from '../metrics.js';
 import { head, figure, segment } from './teile.js';
 import { fetchImage } from '../store.js';
 import { schwung } from './schwung.js';
+import { holePanel, scorecard, scoring } from './scorekarte.js';
 
 /** Zeichnet den Platz aus seinen Flächen, längere Seite waagerecht, darüber die Spur.
     Mit `hole` nur diese Bahn, gedreht wie auf den Bahnbildern: Abschlag unten, Grün oben. */
-export function golfMap(course, track, { hole, onHole } = {}) {
+export function golfMap(course, track, { hole, onHole, stops } = {}) {
   const raw = projector(course.outlines[0][0]), o = course.outlines.flat().map(raw), size = (k) => Math.max(...o.map((p) => p[k])) - Math.min(...o.map((p) => p[k]));
   let angle = size(1) > size(0) ? -Math.PI / 2 : 0;
   if (hole) { const a = raw(hole.line[0]), b = raw(hole.line.at(-1)); angle = -Math.PI / 2 - Math.atan2(b[1] - a[1], b[0] - a[0]); }
@@ -31,6 +32,7 @@ export function golfMap(course, track, { hole, onHole } = {}) {
     if (!hole) { const [a, b] = Q(track[0]), [c, e] = Q(track.at(-1)); svg.append(s('circle', { class: 'anfang', cx: a, cy: b, r: 5 }), s('circle', { class: 'ende', cx: c, cy: e, r: 5 })); }
   }
   for (const x of hole ? [hole] : course.holes) { const [a, b] = Q(x.line.at(-1)), f = hole ? 1.9 : 1; svg.append(s('g', { class: 'fahne', transform: `translate(${a.toFixed(1)} ${b.toFixed(1)}) scale(${f})` }, s('ellipse', { cx: 3, cy: 1, rx: 4, ry: 1.2 }), s('path', { class: 'stock', d: 'M0 0V-15' }), s('path', { class: 'tuch', d: 'M0-15 9-12 0-9Z' }))); }
+  stops?.forEach((x, i) => { const [a, b] = Q(x.at); svg.append(s('g', { class: 'halt' }, s('circle', { cx: a.toFixed(1), cy: b.toFixed(1), r: 13 }), s('text', { x: a.toFixed(1), y: b.toFixed(1) }, i + 1))); });
   const m = hole ? 50 : 200; svg.append(s('g', { class: 'massstab', transform: `translate(18 ${hh - 18})` }, s('path', { d: `M0-5V0H${(m * k).toFixed(1)}V-5` }), s('text', { x: (m * k) / 2, y: -11 }, `${m} m`)));
   if (hole) return el;
   for (const x of course.holes) {
@@ -42,8 +44,8 @@ export function golfMap(course, track, { hole, onHole } = {}) {
 }
 
 /** Eine Bahn im Detail: Bild des Clubs neben dem Ausschnitt aus dem Plan */
-function holeTile(course, map, stats, track, ref) {
-  const title = h('h2'), facts = h('div', { class: 'zahlen' }), views = h('div', { class: 'bahnbild' }), refs = course.holes.map((x) => x.ref);
+function holeTile(course, map, stats, track, ref, panel) {
+  const title = h('h2'), facts = h('div', { class: 'zahlen' }), views = h('div', { class: 'bahnbild' }), own = h('div'), past = h('div'), fill = (n) => { const [entry, history] = panel(n); own.replaceChildren(entry); past.replaceChildren(history); }, refs = course.holes.map((x) => x.ref);
   let at = ref;
   const step = (d) => h('button', { class: 'icon-btn', type: 'button', 'aria-label': d < 0 ? 'Vorige Bahn' : 'Nächste Bahn', onclick: () => show(refs[(refs.indexOf(at) + d + refs.length) % refs.length]) }, icon(d < 0 ? 'links' : 'rechts', 18));
   const pick = h('select', { 'aria-label': 'Bahn wählen', style: { width: 'auto' }, onchange: () => show(Number(pick.value)) }, refs.map((r) => h('option', { value: r }, `Bahn ${r}`)));
@@ -52,8 +54,8 @@ function holeTile(course, map, stats, track, ref) {
     at = n; const x = course.holes.find((c) => c.ref === n), st = stats?.find((c) => c.ref === n);
     title.textContent = `Bahn ${n}`;
     facts.replaceChildren(...[x.par && figure('Par', num(x.par)), x.hcp && figure('Vorgabe', num(x.hcp)), x.lengthM && figure('Länge', num(x.lengthM), 'm'), st?.played && st.seconds && figure('Deine Zeit', clock(st.seconds), 'min')].filter(Boolean));
-    const plan = h('figure', null, golfMap(course, track, { hole: x }), h('figcaption', null, st?.seconds ? 'Plan mit deiner Spur' : 'Plan'));
-    views.replaceChildren(plan);
+    const plan = h('figure', null, golfMap(course, track, { hole: x, stops: st?.played ? st.visit.stops : null }), h('figcaption', null, st?.played && st.visit.stops.length ? 'Plan mit deiner Spur. Die Nummern sind Stellen, an denen du stehen geblieben bist.' : 'Plan mit deiner Spur'));
+    views.replaceChildren(plan); fill(n);
     if (x.image) {
       const box = h('div', { class: 'laden' }, 'Bild wird geladen'); views.prepend(h('figure', null, box, h('figcaption', null, 'Bild des Golfclubs')));
       fetchImage(x.image).then((src) => box.replaceWith(h('img', { src, alt: `Bahn ${n} von oben, gezeichnet vom Golfclub` })), () => { box.textContent = 'Das Bild konnte nicht geladen werden.'; });
@@ -61,8 +63,8 @@ function holeTile(course, map, stats, track, ref) {
     for (const g of map.querySelectorAll('.nr')) { g.classList.toggle('an', Number(g.dataset.ref) === n); g.setAttribute('aria-pressed', String(Number(g.dataset.ref) === n)); }
   }
   show(ref);
-  const el = h('section', { class: 'tile w12 bahn-kachel' }, h('header', null, h('div', { 'aria-live': 'polite' }, title), h('div', { class: 'wahl' }, step(-1), pick, step(1))), h('div', { class: 'tile-body' }, facts, views));
-  return { el, show: (n) => { show(n); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } };
+  const el = h('section', { class: 'tile w12 bahn-kachel' }, h('header', null, h('div', { 'aria-live': 'polite' }, title), h('div', { class: 'wahl' }, step(-1), pick, step(1))), h('div', { class: 'tile-body' }, facts, own, views, past));
+  return { el, refresh: () => fill(at), show: (n) => { show(n); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } };
 }
 
 let picked = null, bereich = 'runden';
@@ -73,10 +75,13 @@ export function golf(ctx) {
   if (!round) return [head('Noch keine Golfrunde erkannt', 'Zeichne deine Runde wie gewohnt als Wanderung auf. Liegt sie auf einem hinterlegten Golfplatz, erscheint sie hier auf dem Platzplan.', wahl),
     ctx.data.courses.length ? h('div', { class: 'grid' }, ctx.data.courses.map((c) => tile(c.name, { span: 'w12' }, golfMap(c), c.source && h('p', { class: 'note' }, c.source)))) : null];
 
-  const course = ctx.data.courses.find((c) => c.id === round.courseId), holes = roundStats(round.track, course), played = holes.filter((x) => x.played), cut = `${Number(ctx.today.slice(0, 4))}-01-01`, year = mapped.filter((a) => a.date >= cut), other = rounds.filter((a) => !a.courseId && a.date >= cut).length;
+  const course = ctx.data.courses.find((c) => c.id === round.courseId), score = scoring(ctx, course, mapped.filter((a) => a.courseId === course.id)), holes = score.stats(round), played = holes.filter((x) => x.played), cut = `${Number(ctx.today.slice(0, 4))}-01-01`, year = mapped.filter((a) => a.date >= cut), other = rounds.filter((a) => !a.courseId && a.date >= cut).length;
   const timed = played.filter((x) => x.seconds);
   let detail; const map = golfMap(course, round.track, { onHole: (n) => detail.show(n) });
-  if (course.holes.length) detail = holeTile(course, map, holes, round.track, (played[0] || holes[0]).ref);
+  if (course.holes.length) detail = holeTile(course, map, holes, round.track, (played[0] || holes[0]).ref, (n) => holePanel(score, round, n, changed));
+  const card = scorecard(ctx, score, round, { onHole: (n) => detail.show(n), changed });
+  function changed() { card?.refresh(); detail?.refresh(); }
+  ctx.stopBook = ctx.book.onChange((data) => { if (data) { score.reset(); changed(); } else card?.status(); });
   return [
     head(`${year.length === 1 ? '1 Golfrunde' : `${year.length} Golfrunden`} auf dem Platz in diesem Jahr`, `${year.length ? `${km(sum(year.map((a) => a.distanceM)), 0)} zu Fuß, im Schnitt ${dur(mean(year.map((a) => a.durationS)))} pro Runde. ` : ''}${other ? `Dazu ${other} Golfeinheiten ohne GPS-Spur.` : ''}`, wahl,
       h('select', { 'aria-label': 'Runde', style: { width: 'auto' }, onchange: (e) => { picked = e.target.value; ctx.render(); } }, mapped.slice(0, 60).map((a) => h('option', { value: a.id, selected: a === round }, `${dFull(a.date)}, ${km(a.distanceM)}`)))),
@@ -84,7 +89,7 @@ export function golf(ctx) {
       tile(course.name, { span: 'w8', note: `Deine Spur vom ${dFull(round.date)}`, legend: legend([{ name: 'Deine Spur', color: 'var(--spur)', line: true }, { name: 'Fairway', color: '#64a044' }, { name: 'Grün', color: '#a5d774' }, { name: 'Bunker', color: '#ecd9a6' }, { name: 'Wasser', color: '#1d6c8b' }]) }, map, course.waterGuess.length ? h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail. Fein gestrichelte Teiche sind nur ungefähr eingezeichnet.') : h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail.'), course.source && h('p', { class: 'note' }, `Plan: ${course.source}`)),
       tile('Diese Runde', { note: 'Automatisch auf dem Platz erkannt' }, h('div', { class: 'zahlen' }, figure('Bahnen', num(played.length)), figure('Dauer', dur(round.durationS).replace(' h', ''), 'h'), figure('Strecke', num(round.distanceM / 1000, 1), 'km')),
         h('div', { class: 'tile-table', style: { 'max-height': '520px' }, tabindex: '0', role: 'region', 'aria-label': 'Bahnen' }, dataTable(['Bahn', 'Par', 'Länge', 'Zeit'], (played.length ? played : holes).map((x) => [x.ref, x.par ?? '–', `${num(x.lengthM)} m`, x.played && x.seconds ? clock(x.seconds) : '–'])))),
-      detail?.el,
+      card?.el, detail?.el,
       tile('Zeit pro Bahn', { span: 'w8', note: 'Minuten vom Abschlag bis zum Verlassen der Bahn, geschätzt aus der Spur' }, timed.length ? columnChart({ label: 'Zeit pro Bahn', height: 130, fmt: (v, axis) => (axis === true ? num(v) : `${num(v, 1)} min`), columns: timed.map((x) => ({ title: `Bahn ${x.ref}${x.par ? `, Par ${x.par}` : ''}`, tick: String(x.ref), parts: [{ name: 'Zeit', color: '#d28e05', value: x.seconds / 60 }] })) }) : empty('Diese Aufzeichnung enthält keine Zeiten.')),
       tile('Deine Runden', {}, h('div', { class: 'liste' }, rounds.slice(0, 8).map((a) => h('button', { class: 'zeile', type: 'button', 'aria-pressed': String(a === round), onclick: () => { if (a.courseId) { picked = a.id; ctx.render(); } else ctx.openActivity(a); } }, h('span', { class: 'dot', style: { background: '#d28e05' } }), h('span', { class: 'titel' }, dFull(a.date), !a.courseId && h('small', null, 'ohne GPS-Spur')), h('span', { class: 'r' }, km(a.distanceM)), h('span', { class: 'r' }, dur(a.durationS))))))),
   ];

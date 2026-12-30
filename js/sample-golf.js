@@ -61,19 +61,20 @@ export function sampleCourse() {
 export function sampleRound(rand, holes = 18) {
   const track = [], jit = (n) => (rand() - 0.5) * n;
   let t = 0, dist = 0, prev = null;
-  const go = (p, speed) => {
-    if (prev) { const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]); dist += d; t += d / speed; }
-    prev = p; track.push([...ll(p), Math.round(t)]);
+  const put = (p, steps) => { if (prev) dist += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; track.push([...ll(p), Math.round(t), steps]); };
+  const walk = (to) => {
+    const from = prev, n = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 15));
+    for (let i = 1; i <= n; i++) { t += 11; put([0, 1].map((k) => from[k] + ((to[k] - from[k]) * i) / n + (i < n ? jit(4) : 0)), 98 + Math.round(rand() * 10)); }
   };
+  // Stehen: der Ort zittert nur um einen Meter, die Uhr zählt keine Schritte
+  const stand = (s) => { const at = prev; for (const end = t + s; t < end;) { t += 11; put([at[0] + jit(1.5), at[1] + jit(1.5)], 0); } };
   for (const [pts, par] of HOLES.slice(0, holes)) {
-    t += 60 + rand() * 90;
-    const drift = jit(44), s = smooth(pts, 24);
-    s.forEach((p, i) => {
-      const e = Math.sin((i / (s.length - 1)) * Math.PI);
-      go([p[0] + drift * e + jit(7), p[1] - drift * 0.7 * e + jit(7)], 1.15);
-      if (i && i % Math.ceil(s.length / par) === 0) t += 35 + rand() * 45;
-    });
-    for (let k = 0; k < 4; k++) { t += 30 + rand() * 25; go([pts.at(-1)[0] + jit(16), pts.at(-1)[1] + jit(16)], 0.8); }
+    const s = smooth(pts, 6), shots = Math.max(1, par - 2 + Math.floor(rand() * 2.6));
+    if (prev) walk([pts[0][0] + jit(6), pts[0][1] + jit(6)]); else put(pts[0], 0);
+    stand(45 + rand() * 80);
+    // Bälle liegen links und rechts der Ideallinie, der letzte Halt vor dem Grün
+    for (let k = 1; k < shots; k++) { const q = s[Math.round((s.length - 1) * Math.min(0.88, (k / shots) * (0.92 + rand() * 0.14)))]; walk([q[0] + jit(34), q[1] + jit(34)]); stand(28 + rand() * 35); }
+    for (let k = 0; k < 2; k++) { walk([pts.at(-1)[0] + jit(12), pts.at(-1)[1] + jit(12)]); stand(25 + rand() * 25); }
   }
   return { track, durationS: Math.round(t), distanceM: Math.round(dist) };
 }
