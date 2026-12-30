@@ -1,5 +1,6 @@
 // Ein frei erfundener 18-Loch-Platz mit Spuren. Die Koordinaten liegen
 // absichtlich mitten in der Nordsee, es gibt diesen Platz nicht.
+import { inside } from './golf.js';
 const LAT = 55.0, LON = 4.0, K = 111320, C = Math.cos((LAT * Math.PI) / 180);
 const ll = ([x, y]) => [Number((LAT - y / K).toFixed(6)), Number((LON + x / (K * C)).toFixed(6))];
 
@@ -50,6 +51,9 @@ export function sampleCourse() {
   });
   c.water = [blob([455, 195], 48, 17, 0.1), blob([850, 440], 26, 46, 0.2), blob([830, 660], 44, 20, -0.2)].map((b) => b.map(ll));
   c.woods = [blob([230, 130], 50, 38), blob([420, 370], 55, 24, 0.5), blob([1010, 420], 16, 60), blob([700, 440], 42, 44), blob([180, 520], 110, 60, 0.5), blob([1060, 230], 30, 45), blob([800, 100], 75, 36)].map((b) => b.map(ll));
+  // Bäume beiderseits der Bahnen, aber nie auf einer Spielfläche
+  const busy = [...c.fairways, ...c.greens, ...c.tees, ...c.bunkers, ...c.water, ...c.woods]; let n = 0;
+  c.trees = HOLES.flatMap(([pts]) => smooth(pts, 13).flatMap(([x, y]) => [-1, 1].map((side) => { n += 1; const a = n * 2.4, q = 34 + 9 * Math.sin(n * 1.7); return ll([x + Math.cos(a) * 7 + side * q * 0.7, y + Math.sin(a) * 7 + side * q * 0.7]); }))).filter((p, i) => i % 7 && !busy.some((b) => inside(p, b)));
   c.outlines = [[[20, 20], [330, -25], [760, 0], [1010, 10], [1160, 60], [1215, 300], [1200, 640], [1150, 780], [880, 815], [560, 770], [330, 620], [60, 440]].map(ll)];
   return c;
 }

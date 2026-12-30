@@ -29,12 +29,13 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
     "outlines": [[[55.0, 4.0], [55.01, 4.0], [55.01, 4.01]]],
     "holes": [{ "ref": 1, "par": 4, "hcp": 7, "lengthM": 342, "image": "data/courses/platz/bahn-1.webp", "line": [[55.0, 4.0], [55.003, 4.001]] }],
     "fairways": [], "greens": [], "tees": [], "bunkers": [], "water": [], "woods": [], "paths": [],
-    "streams": [], "waterGuess": []
+    "streams": [], "waterGuess": [],
+    "rough": [], "scrub": [], "hedges": [], "buildings": [], "trees": [[55.002, 4.001]]
   }]
 }
 ```
 
-`hcp`, `lengthM` und `image` sind freiwillig. `image` zeigt auf ein Bild im privaten Daten-Repository unterhalb von `data/courses`, das die Webseite erst beim Öffnen der Bahn lädt. `streams` sind Bäche und Gräben als Linien, `waterGuess` Teiche, deren Lage nur ungefähr stimmt.
+`hcp`, `lengthM` und `image` sind freiwillig. `image` zeigt auf ein Bild im privaten Daten-Repository unterhalb von `data/courses`, das die Webseite erst beim Öffnen der Bahn lädt. `streams` sind Bäche und Gräben als Linien, `waterGuess` Teiche, deren Lage nur ungefähr stimmt. `hedges` sind Linien, `trees` einzelne Punkte. Gemalt wird der Platz in `js/karte.js`, die Farbe der Spur steht als `--spur` in `css/style.css`.
 
 ## Golf-Erkennung
 
