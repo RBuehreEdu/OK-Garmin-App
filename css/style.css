@@ -4,7 +4,10 @@
 [hidden]{display:none!important}
 html{background:var(--nacht);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:400 15px/1.5 Geist,system-ui,sans-serif;min-height:100dvh}
-.szene{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,8,22,.8),rgba(4,8,22,.55) 40%,transparent 58%),linear-gradient(rgba(4,8,22,.5),transparent 90px),url(../img/neon.webp) 50% 0/cover var(--nacht)}
+.szene{--lage:50% 0;position:fixed;inset:0;z-index:-1;background:url(../img/neon.webp) var(--lage)/cover no-repeat var(--nacht)}
+.szene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,22,.8),rgba(4,8,22,.55) 40%,transparent 58%),linear-gradient(rgba(4,8,22,.5),transparent 90px)}
+.lage,.szene canvas{position:absolute;inset:0;display:none}.lage{opacity:0;will-change:opacity}.bewegt .lage,.bewegt canvas{display:block}
+.szene.bewegt{background-image:url(../img/neon-klar.webp)}.bewegt .aus{background:url(../img/neon-aus.webp) var(--lage)/cover no-repeat}.bewegt .blitz{background:url(../img/neon-blitz.webp) var(--lage)/cover no-repeat}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 a{color:var(--gelb)}
@@ -21,6 +24,10 @@ a{color:var(--gelb)}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current]{background:var(--gelb);color:var(--auf-gelb);box-shadow:0 0 22px rgba(255,200,40,.4)}
 .quelle{display:flex;align-items:center;gap:8px;background:var(--glas);border:1px solid var(--linie);border-radius:5px;padding:9px 13px;font-size:14px;white-space:nowrap}
+.schalter{display:none;align-items:center;gap:9px;background:none;border:0;padding:9px 0;font-size:14px;color:var(--ink2);white-space:nowrap;flex:none}.schalter:hover{color:var(--ink)}
+@media(min-width:761px) and (hover:hover) and (pointer:fine){.schalter{display:flex}}
+.schalter i{position:relative;width:38px;height:20px;border-radius:5px;border:1px solid var(--neon);background:var(--glas)}.schalter i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:3px;background:var(--ink3)}
+.schalter[aria-checked=true] i{border-color:var(--gelb);box-shadow:0 0 12px rgba(255,200,40,.4)}.schalter[aria-checked=true] i::after{background:var(--gelb);transform:translateX(18px)}
 .quelle .dot{background:var(--gelb)}.quelle.echt .dot{background:var(--gut)}
 main{padding:22px max(20px,calc((100vw - 1480px)/2)) 60px;outline:0}
 .kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin:8px 0 22px;text-shadow:0 1px 18px rgba(4,8,22,.7)}
@@ -138,15 +145,15 @@ footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0
 .tabs{background:var(--glas);border:1px solid var(--neon);border-radius:5px;padding:3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.quelle,.seg{border-color:var(--neon);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .line{filter:drop-shadow(0 0 4px rgba(150,200,255,.45))}
 [data-reiter=uebersicht] .kopf{flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(260px,21vw,360px)}
-@media(max-width:1180px){.szene{background-image:linear-gradient(90deg,rgba(4,8,22,.8),rgba(4,8,22,.6) 60%,rgba(4,8,22,.1) 85%),linear-gradient(rgba(4,8,22,.5),transparent 90px),url(../img/neon.webp)}}
+@media(max-width:1180px){.szene::after{background:linear-gradient(90deg,rgba(4,8,22,.8),rgba(4,8,22,.6) 60%,rgba(4,8,22,.1) 85%),linear-gradient(rgba(4,8,22,.5),transparent 90px)}}
 @media(max-width:1180px){.tabs a{padding:9px 10px}.tabs .icon{display:none}.tile,.w3,.w5,.w7{grid-column:span 6}.w8,.w12{grid-column:span 12}.hoch{grid-row:auto}}
-@media(max-width:1180px){.logo{gap:10px}.logo-ok{height:32px;width:57px}.logo-wort{height:16px;width:74px}}
+@media(max-width:1180px){.top{gap:14px}.schalter span{display:none}.logo{gap:10px}.logo-ok{height:32px;width:57px}.logo-wort{height:16px;width:74px}}
 @media(min-width:761px) and (max-width:940px){.logo-wort{display:none}}
 @media(max-width:980px){.buehne{grid-template-columns:1fr}.messung{columns:1}}
 @media(max-width:760px){
 .zwei,.laeuft,.ablegen{grid-template-columns:1fr}.lager{grid-template-columns:repeat(2,minmax(0,1fr))}.film{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}.film button{flex:0 0 118px;scroll-snap-align:start}.laeuft>div:last-child{order:-1}.spieler{width:min(100%,calc(62vh*var(--v)))}.ablage{padding:18px}
-.szene{background:linear-gradient(rgba(4,8,22,.74),rgba(4,8,22,.74) 30%,rgba(4,8,22,.6)),url(../img/neon-mobil.webp) 50% 0/cover var(--nacht)}
-[data-reiter=uebersicht] .szene{background:linear-gradient(rgba(4,8,22,.45),transparent 80px,transparent 190px,rgba(4,8,22,.8) 245px,rgba(4,8,22,.74)),url(../img/neon-mobil.webp) 50% -42px/cover no-repeat var(--nacht)}
+.szene{background-image:url(../img/neon-mobil.webp)}.szene::after{background:linear-gradient(rgba(4,8,22,.74),rgba(4,8,22,.74) 30%,rgba(4,8,22,.6))}
+[data-reiter=uebersicht] .szene{--lage:50% -42px}[data-reiter=uebersicht] .szene::after{background:linear-gradient(rgba(4,8,22,.45),transparent 80px,transparent 190px,rgba(4,8,22,.8) 245px,rgba(4,8,22,.74))}
 .top{padding:12px 16px;justify-content:space-between}main{padding:8px 12px calc(96px + env(safe-area-inset-bottom))}.kopf{margin:10px 4px 18px}
 .tabs{position:fixed;inset:auto 0 0;z-index:10;margin:0;background:rgba(5,9,23,.95);border-top:1px solid var(--linie);padding:6px 2px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
 .tabs a{flex:1;flex-direction:column;gap:3px;padding:6px 0;font-size:10.5px;border-radius:5px}.tabs .icon{display:block}
@@ -156,7 +163,7 @@ footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0
 .woche{grid-template-columns:1fr;gap:6px}.woche>button{min-height:0;display:grid;grid-template-columns:86px 1fr;gap:0 12px}.woche .art{grid-column:2}
 .akt .weg{display:none}.akt td .name span:last-child{white-space:normal}.akt th,.akt td{padding-right:8px}dialog{padding:18px}
 .tabs{border-width:1px 0 0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}[data-reiter=uebersicht] .kopf{min-height:348px}}
-@media(prefers-reduced-motion:no-preference){.dim,.tile,.knopf,.tag{transition:opacity .12s,background .12s}}
+@media(prefers-reduced-motion:no-preference){.dim,.tile,.knopf,.tag{transition:opacity .12s,background .12s}.schalter i::after{transition:transform .15s,background .15s}}
 /* Neonröhren zünden einmal beim Laden */
 @media(prefers-reduced-motion:no-preference){.rohr{animation:zuenden .7s linear backwards}.logo-ok .blau{animation-delay:.25s}.logo-wort .rohr{animation-delay:.4s}@keyframes zuenden{0%,18%,34%{opacity:.15}10%,26%{opacity:.8}60%,to{opacity:1}}}
 @media(forced-colors:active){.tile{border:1px solid}}
