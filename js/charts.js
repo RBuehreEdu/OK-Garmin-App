@@ -15,7 +15,7 @@ export function showTip(x, y, title, rows) {
 }
 
 const resize = new ResizeObserver((entries) => { for (const e of entries) e.target.draw?.(); });
-function responsive(height, label, draw) {
+export function responsive(height, label, draw) {
   const box = h('div', { class: 'chart', style: { height: `${height}px` } });
   let last = 0;
   box.draw = () => {
@@ -36,7 +36,7 @@ export function ticks(lo, hi, n = 4) {
   for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(Number(v.toFixed(6)));
   return out;
 }
-const pathOf = (pts) => {
+export const pathOf = (pts) => {
   let d = '', pen = false;
   for (const p of pts) { if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`; pen = true; }
   return d;
@@ -53,7 +53,7 @@ function timeTicks(dates, w) {
 }
 
 /** Ablesen per Zeiger oder Pfeiltasten */
-function reader(svg, { n, xAt, left, right, top, bottom, onPick, onLeave }) {
+export function reader(svg, { n, xAt, left, right, top, bottom, onPick, onLeave }) {
   let at = n - 1;
   const pick = (i, cx, cy) => { at = Math.max(0, Math.min(n - 1, i)); onPick(at, cx, cy); };
   const near = (e) => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left; let b = 0, bd = Infinity; for (let i = 0; i < n; i++) { const d = Math.abs(xAt(i) - x); if (d < bd) { bd = d; b = i; } } return b; };
