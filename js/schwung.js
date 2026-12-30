@@ -1,9 +1,9 @@
 // Schwunganalyse ohne Browser: aus Körperpunkten je Bild werden Phasen, Messwerte und Hinweise.
-// Ein Bild ist { t, p, w }: Zeit in Sekunden, 33 Punkte [x, y, Sichtbarkeit] in Bildpunkten und 33 Punkte [x, y, z] in Metern.
+// Ein Bild ist { t, p }: Zeit in Sekunden und 33 Punkte [x, y, Sichtbarkeit] in Bildpunkten.
 import { num, signed } from './format.js';
 
 export const LAGE = { nase: 0, ohrL: 7, ohrR: 8, schulterL: 11, schulterR: 12, ellbogenL: 13, ellbogenR: 14, handL: 15, handR: 16, hueL: 23, hueR: 24, knieL: 25, knieR: 26, fussL: 27, fussR: 28 };
-export const KNOCHEN = [[11, 12], [23, 24], [11, 23], [12, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
+export const KNOCHEN = [[11, 12], [23, 24], [11, 23], [12, 24], [11, 13], [13, 15], [15, 19], [12, 14], [14, 16], [16, 20], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
 export const PHASEN = [['start', 'Ansprechen'], ['halbRueck', 'Halber Rückschwung'], ['oben', 'Umkehrpunkt'], ['halbAb', 'Halber Abschwung'], ['treff', 'Treffmoment'], ['halbDurch', 'Durchschwung'], ['ende', 'Endposition']];
 
 const GRAD = 180 / Math.PI;
@@ -96,12 +96,14 @@ export function glaette(werte, halb) {
   });
 }
 export function glaetteBilder(frames, dt, abschwung) {
-  const halb = Math.max(2, Math.round((abschwung / dt) * 0.18)), spalte = (f) => glaette(frames.map(f), halb), out = frames.map((f) => ({ t: f.t, p: [], w: [], sicher: !!f.p }));
+  const halb = Math.max(2, Math.round((abschwung / dt) * 0.18)), spalte = (f) => glaette(frames.map(f), halb), out = frames.map((f) => ({ t: f.t, p: [], sicher: !!f.p }));
   for (let j = 0; j < 33; j++) {
     const v = frames.map((f) => f.p?.[j][2] ?? 0);
     for (const k of [0, 1]) spalte((f) => f.p?.[j][k] ?? NaN).forEach((x, i) => { (out[i].p[j] ??= [0, 0, v[i]])[k] = x; });
-    for (const k of [0, 1, 2]) spalte((f) => f.w?.[j][k] ?? NaN).forEach((x, i) => { (out[i].w[j] ??= [0, 0, 0])[k] = x; });
   }
+  // z: Punkte zum Zeichnen. Sie bleiben genau dort, wo sie im Bild erkannt wurden, nur grobe Ausreißer weichen dem geglätteten Punkt.
+  const T = median(out.map((f) => rumpf(f.p)));
+  out.forEach((f, i) => { f.z = f.p.map((q, j) => { const r = frames[i].p?.[j]; return r && weit(r, q) < T * 0.2 ? [r[0], r[1]] : [q[0], q[1]]; }); });
   return out;
 }
 
@@ -154,7 +156,7 @@ export function messen(bilder, dt, ph, { ansicht = null, groesseCm = 180, zeitlu
   const b = festeFuesse(bilder, dt, ph), art = ansicht || blick(b, ph).art, n = b.length, F = (k) => b[ph[k]].p, um = Math.max(1, Math.round((ph.treff - ph.oben) * 0.08));
   const vonBis = [Math.max(0, ph.start - Math.max(2, Math.round((ph.oben - ph.start) * 0.2))), ph.start];
   /** Median um eine Position, beim Ansprechen über die ganze Ruhephase */
-  const bei = (k, f) => { const [x, y] = k === 'start' ? vonBis : [Math.max(0, ph[k] - (k === 'treff' ? 0 : um)), Math.min(n - 1, ph[k] + (k === 'treff' ? 0 : um))]; return median(b.slice(x, y + 1).map((q) => f(q.p, q.w))); };
+  const bei = (k, f) => { const [x, y] = k === 'start' ? vonBis : [Math.max(0, ph[k] - (k === 'treff' ? 0 : um)), Math.min(n - 1, ph[k] + (k === 'treff' ? 0 : um))]; return median(b.slice(x, y + 1).map((q) => f(q.p))); };
   const ziel = Math.sign(griff(F('halbDurch'))[0] - griff(F('halbRueck'))[0]) || 1, ball = Math.sign(bei('start', (p) => griff(p)[0] - paar(p, 23, 24)[0])) || 1;
   // Vordere Seite = Seite zum Ziel. Von hinten gesehen steht ein Rechtshänder mit dem Ball rechts im Bild.
   const vornL = art === 'vorn' ? (bei('start', (p) => p[11][0] - p[12][0]) * ziel > 0) : ball > 0, S = (name, vorn) => LAGE[`${name}${vorn === vornL ? 'L' : 'R'}`];

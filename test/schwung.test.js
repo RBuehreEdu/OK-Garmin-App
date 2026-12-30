@@ -14,7 +14,7 @@ function figur(t, { vorn = true, spiegel = 1, kopf = 0, becken = 0, auf = 0 } = 
   seite(11, 12, sx, sy, 52); seite(23, 24, hx, hy, 35); seite(25, 26, hx / 2, 610, 50); seite(27, 28, 0, 720, 70); seite(31, 32, 10, 730, 70);
   const kx = sx - kopf * zurueck; seite(7, 8, kx, 280, 12); setze(0, kx, 285);
   const gx = sx + Math.sin(w) * 170 + (vorn ? 0 : 15), gy = sy + Math.cos(w) * 170; setze(15, gx, gy); setze(16, gx, gy); setze(13, (gx + sx) / 2, (gy + sy) / 2); setze(14, (gx + sx) / 2, (gy + sy) / 2);
-  return { t, p, w: p.map(([x, y]) => [x / 400, y / 400, 0]) };
+  return { t, p };
 }
 const film = (fps, opt, bis = 3.6) => Array.from({ length: Math.round(bis * fps) }, (_, i) => figur((i + 0.5) / fps, opt));
 function ganz(opt, fps = 60) {
