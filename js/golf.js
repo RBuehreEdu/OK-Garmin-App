@@ -23,7 +23,7 @@ export function cleanCourse(c) {
   const holes = (Array.isArray(c.holes) ? c.holes : [])
     .map((h) => ({ ref: Number(h?.ref), par: isNum(h?.par) ? h.par : null, hcp: isNum(h?.hcp) ? h.hcp : null, lengthM: isNum(h?.lengthM) ? h.lengthM : null, image: IMAGE.test(h?.image) ? h.image : null, line: line(h?.line, 2) }))
     .filter((h) => Number.isInteger(h.ref) && h.ref > 0 && h.line).sort((a, b) => a.ref - b.ref);
-  const o = { id: String(c.id ?? c.name ?? 'platz'), name: String(c.name || 'Golfplatz'), outlines, holes, source: String(c.source || ''), trees: (Array.isArray(c.trees) ? c.trees : []).filter(isPoint).map((p) => [p[0], p[1]]) };
+  const o = { id: String(c.id ?? c.name ?? 'platz'), name: String(c.name || 'Golfplatz'), outlines, holes, source: String(c.source || ''), note: typeof c.note === 'string' ? c.note.slice(0, 300) : '', website: typeof c.website === 'string' && /^https?:\/\/[^\s"<>]+$/.test(c.website) ? c.website : null, trees: (Array.isArray(c.trees) ? c.trees : []).filter(isPoint).map((p) => [p[0], p[1]]) };
   for (const k of LAYERS) o[k] = OPEN.includes(k) ? (Array.isArray(c[k]) ? c[k].map((l) => line(l, 2)).filter(Boolean) : []) : areas(c[k]);
   return o;
 }
@@ -40,10 +40,12 @@ export function inside([y, x], ring) {
 export const shareOn = (track, course) =>
   track.filter((p) => course.outlines.some((r) => inside(p, r))).length / track.length;
 
-/** Platz, auf dem mindestens 60 % der Spur liegen. So zählt ein Spaziergang am Rand nicht als Runde. */
+const surface = (c) => c.outlines.reduce((n, r) => { const p = r.map(projector(r[0])); return n + Math.abs(p.reduce((m, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return m + x * b - a * y; }, 0)) / 2; }, 0);
+/** Platz, auf dem mindestens 60 % der Spur liegen. So zählt ein Spaziergang am Rand nicht als Runde.
+    Bei Gleichstand der kleinere: ein Kurzplatz liegt oft innerhalb einer großen Anlage. */
 export function courseFor(track, courses) {
   let best = null, share = 0.6;
-  for (const c of courses) { const s = shareOn(track, c); if (s >= share) { best = c; share = s; } }
+  for (const c of courses) { const s = shareOn(track, c); if (s > share + 0.005 || (s >= share - 0.005 && s >= 0.6 && (!best || surface(c) < surface(best)))) { best = c; share = s; } }
   return best;
 }
 
