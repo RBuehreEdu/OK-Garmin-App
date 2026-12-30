@@ -4,8 +4,8 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isPoint = (p) => Array.isArray(p) && isNum(p[0]) && isNum(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
 const line = (l, min) => (Array.isArray(l) && l.length >= min && l.every(isPoint) ? l.map((p) => [p[0], p[1]]) : null);
 const areas = (list) => (Array.isArray(list) ? list.map((l) => line(l, 3)).filter(Boolean) : []);
-export const LAYERS = ['fairways', 'greens', 'tees', 'bunkers', 'water', 'woods', 'paths', 'streams', 'waterGuess'];
-const OPEN = ['paths', 'streams'];
+export const LAYERS = ['fairways', 'greens', 'tees', 'bunkers', 'water', 'woods', 'paths', 'streams', 'waterGuess', 'rough', 'scrub', 'hedges', 'buildings'];
+const OPEN = ['paths', 'streams', 'hedges'];
 // Bilder liegen im privaten Daten-Repository, nur Pfade unterhalb von data/courses sind erlaubt.
 const IMAGE = /^data\/courses\/(?:[\w-]+\/)*[\w-]+\.(webp|png|jpg)$/;
 
@@ -23,7 +23,7 @@ export function cleanCourse(c) {
   const holes = (Array.isArray(c.holes) ? c.holes : [])
     .map((h) => ({ ref: Number(h?.ref), par: isNum(h?.par) ? h.par : null, hcp: isNum(h?.hcp) ? h.hcp : null, lengthM: isNum(h?.lengthM) ? h.lengthM : null, image: IMAGE.test(h?.image) ? h.image : null, line: line(h?.line, 2) }))
     .filter((h) => Number.isInteger(h.ref) && h.ref > 0 && h.line).sort((a, b) => a.ref - b.ref);
-  const o = { id: String(c.id ?? c.name ?? 'platz'), name: String(c.name || 'Golfplatz'), outlines, holes, source: String(c.source || '') };
+  const o = { id: String(c.id ?? c.name ?? 'platz'), name: String(c.name || 'Golfplatz'), outlines, holes, source: String(c.source || ''), trees: (Array.isArray(c.trees) ? c.trees : []).filter(isPoint).map((p) => [p[0], p[1]]) };
   for (const k of LAYERS) o[k] = OPEN.includes(k) ? (Array.isArray(c[k]) ? c[k].map((l) => line(l, 2)).filter(Boolean) : []) : areas(c[k]);
   return o;
 }

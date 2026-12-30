@@ -2,6 +2,7 @@ import { h, s, icon, tile, empty, dataTable, legend } from '../dom.js';
 import { showTip, hideTip, columnChart } from '../charts.js';
 import { clock, dShort, dFull, dur, km, num } from '../format.js';
 import { projector, roundStats } from '../golf.js';
+import { courseCanvas, smoothPath } from '../karte.js';
 import { mean, sum } from '../metrics.js';
 import { head, figure, segment } from './teile.js';
 import { fetchImage } from '../store.js';
@@ -18,19 +19,26 @@ export function golfMap(course, track, { hole, onHole } = {}) {
   let x0 = min(0), W = max(0) - x0; const y0 = min(1), H = max(1) - y0;
   if (hole && W < H * 0.6) { x0 -= (H * 0.6 - W) / 2; W = H * 0.6; }
   const k = (hole ? 600 : 1000) / W;
-  const d = (l, close) => `M${l.map(P).map(([x, y]) => `${((x - x0) * k).toFixed(1)} ${((y - y0) * k).toFixed(1)}`).join('L')}${close ? 'Z' : ''}`;
-  const g = (cls, lists, close = true) => s('path', { class: cls, d: lists.map((l) => d(l, close)).join('') });
-  const svg = s('svg', { viewBox: `0 0 ${hole ? 600 : 1000} ${(H * k).toFixed(0)}`, class: `karte${hole ? ' nah' : ''}`, role: onHole ? 'group' : 'img', 'aria-label': `${hole ? `Bahn ${hole.ref}` : 'Platzplan'} ${course.name}${track ? ' mit deiner Spur' : ''}` }, g('aus', course.outlines));
-  for (const l of ['woods', 'streams', 'water', 'waterGuess', 'paths', 'fairways', 'tees', 'greens', 'bunkers']) if (course[l].length) svg.append(g(l, course[l], l !== 'paths' && l !== 'streams'));
-  svg.append(g('bahn', (hole ? [hole] : course.holes).map((x) => x.line), false));
-  if (track) svg.append(g('spur', [track], false), g('spur oben', [track], false));
-  if (hole) return svg;
+  const w = hole ? 600 : 1000, hh = Math.round(H * k), Q = (p) => { const [x, y] = P(p); return [(x - x0) * k, (y - y0) * k]; };
+  const d = (l) => `M${l.map(Q).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
+  const g = (cls, lists) => s('path', { class: cls, d: lists.map(d).join('') });
+  const svg = s('svg', { viewBox: `0 0 ${w} ${hh}`, role: onHole ? 'group' : 'img', 'aria-label': `${hole ? `Bahn ${hole.ref}` : 'Platzplan'} ${course.name}${track ? ' mit deiner Spur' : ''}` });
+  const el = h('div', { class: `karte${hole ? ' nah' : ''}`, style: { '--form': `${w}/${hh}` } }, courseCanvas(course, Q, w, hh, k, { hole }), svg);
+  if (course.waterGuess.length) svg.append(s('path', { class: 'geschaetzt', d: course.waterGuess.map((l) => smoothPath(l.map(Q))).join('') }));
+  svg.append(g('bahn', (hole ? [hole] : course.holes).map((x) => x.line)));
+  if (track) {
+    svg.append(g('spur', [track]), g('spur oben', [track]));
+    if (!hole) { const [a, b] = Q(track[0]), [c, e] = Q(track.at(-1)); svg.append(s('circle', { class: 'anfang', cx: a, cy: b, r: 5 }), s('circle', { class: 'ende', cx: c, cy: e, r: 5 })); }
+  }
+  for (const x of hole ? [hole] : course.holes) { const [a, b] = Q(x.line.at(-1)), f = hole ? 1.9 : 1; svg.append(s('g', { class: 'fahne', transform: `translate(${a.toFixed(1)} ${b.toFixed(1)}) scale(${f})` }, s('ellipse', { cx: 3, cy: 1, rx: 4, ry: 1.2 }), s('path', { class: 'stock', d: 'M0 0V-15' }), s('path', { class: 'tuch', d: 'M0-15 9-12 0-9Z' }))); }
+  const m = hole ? 50 : 200; svg.append(s('g', { class: 'massstab', transform: `translate(18 ${hh - 18})` }, s('path', { d: `M0-5V0H${(m * k).toFixed(1)}V-5` }), s('text', { x: (m * k) / 2, y: -11 }, `${m} m`)));
+  if (hole) return el;
   for (const x of course.holes) {
-    const [a, b] = P(x.line[0]), cx = (a - x0) * k, cy = (b - y0) * k;
-    const mark = s('g', onHole && { class: 'nr', 'data-ref': x.ref, role: 'button', tabindex: '0', 'aria-label': `Bahn ${x.ref} zeigen`, onclick: () => onHole(x.ref), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onHole(x.ref); } } }, s('circle', { cx, cy, r: 13, fill: '#0b1a14', opacity: 0.85 }), s('text', { x: cx, y: cy }, x.ref));
+    const [cx, cy] = Q(x.line[0]);
+    const mark = s('g', onHole && { class: 'nr', 'data-ref': x.ref, role: 'button', tabindex: '0', 'aria-label': `Bahn ${x.ref} zeigen`, onclick: () => onHole(x.ref), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onHole(x.ref); } } }, s('circle', { class: 'knopfrund', cx, cy, r: 12 }), s('text', { x: cx, y: cy }, x.ref));
     mark.addEventListener('pointermove', (e) => showTip(e.clientX, e.clientY, `Bahn ${x.ref}`, [x.par && { value: String(x.par), name: 'Par' }, x.lengthM && { value: `${num(x.lengthM)} m`, name: 'Länge' }].filter(Boolean))); mark.addEventListener('pointerleave', hideTip); svg.append(mark);
   }
-  return svg;
+  return el;
 }
 
 /** Eine Bahn im Detail: Bild des Clubs neben dem Ausschnitt aus dem Plan */
@@ -73,7 +81,7 @@ export function golf(ctx) {
     head(`${year.length === 1 ? '1 Golfrunde' : `${year.length} Golfrunden`} auf dem Platz in diesem Jahr`, `${year.length ? `${km(sum(year.map((a) => a.distanceM)), 0)} zu Fuß, im Schnitt ${dur(mean(year.map((a) => a.durationS)))} pro Runde. ` : ''}${other ? `Dazu ${other} Golfeinheiten ohne GPS-Spur.` : ''}`, wahl,
       h('select', { 'aria-label': 'Runde', style: { width: 'auto' }, onchange: (e) => { picked = e.target.value; ctx.render(); } }, mapped.slice(0, 60).map((a) => h('option', { value: a.id, selected: a === round }, `${dFull(a.date)}, ${km(a.distanceM)}`)))),
     h('div', { class: 'grid' },
-      tile(course.name, { span: 'w8', note: `Deine Spur vom ${dFull(round.date)}`, legend: legend([{ name: 'Deine Spur', color: '#ffd166', line: true }, { name: 'Fairway', color: '#2f6d47' }, { name: 'Grün', color: '#7fce86' }, { name: 'Bunker', color: '#e3d3a2' }, { name: 'Wasser', color: '#2f6fa8' }]) }, map, course.waterGuess.length ? h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail. Gestrichelt umrandete Teiche sind nur ungefähr eingezeichnet.') : h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail.'), course.source && h('p', { class: 'note' }, `Plan: ${course.source}`)),
+      tile(course.name, { span: 'w8', note: `Deine Spur vom ${dFull(round.date)}`, legend: legend([{ name: 'Deine Spur', color: 'var(--spur)', line: true }, { name: 'Fairway', color: '#64a044' }, { name: 'Grün', color: '#a5d774' }, { name: 'Bunker', color: '#ecd9a6' }, { name: 'Wasser', color: '#1d6c8b' }]) }, map, course.waterGuess.length ? h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail. Fein gestrichelte Teiche sind nur ungefähr eingezeichnet.') : h('p', { class: 'note' }, 'Tippe auf eine Nummer für die Bahn im Detail.'), course.source && h('p', { class: 'note' }, `Plan: ${course.source}`)),
       tile('Diese Runde', { note: 'Automatisch auf dem Platz erkannt' }, h('div', { class: 'zahlen' }, figure('Bahnen', num(played.length)), figure('Dauer', dur(round.durationS).replace(' h', ''), 'h'), figure('Strecke', num(round.distanceM / 1000, 1), 'km')),
         h('div', { class: 'tile-table', style: { 'max-height': '520px' }, tabindex: '0', role: 'region', 'aria-label': 'Bahnen' }, dataTable(['Bahn', 'Par', 'Länge', 'Zeit'], (played.length ? played : holes).map((x) => [x.ref, x.par ?? '–', `${num(x.lengthM)} m`, x.played && x.seconds ? clock(x.seconds) : '–'])))),
       detail?.el,
