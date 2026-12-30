@@ -7,6 +7,7 @@ import { isNum, loadFromHr } from './metrics.js';
 import { cleanSettings } from './coach.js';
 import { SPORTS } from './format.js';
 import { cleanCourse, cleanTrack, courseFor } from './golf.js';
+import { cleanShots } from './range.js';
 
 const KEY = 'ok-garmin.zugang', PREFS = 'ok-garmin.ziel';
 const PATH = 'data/dashboard.json';
@@ -80,6 +81,8 @@ export function normalize(raw, today) {
     const course = o.track && ['sonstiges', 'golf'].includes(o.sport) ? courseFor(o.track, courses) : null;
     o.courseId = course ? course.id : null;
     if (course) { o.sport = 'golf'; if (/wander|hik|walk|geh/i.test(o.name)) o.name = `Golfrunde ${course.name}`; }
+    o.shots = o.sport === 'golf' && !course ? cleanShots(a.shots) : null;
+    if (o.shots && /golf/i.test(o.name)) o.name = 'Driving Range';
     return o;
   }).sort((a, b) => (a.date + a.start < b.date + b.start ? 1 : -1));
 
