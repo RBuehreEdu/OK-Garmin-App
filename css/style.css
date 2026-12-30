@@ -12,7 +12,7 @@ a{color:var(--gelb)}
 .icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .top{display:flex;align-items:center;gap:20px;padding:14px max(20px,calc((100vw - 1480px)/2));position:sticky;top:0;z-index:5;background:linear-gradient(rgba(4,8,22,.88),rgba(4,8,22,.62) 75%,transparent)}
 .logo{display:flex;align-items:center;gap:12px;border-radius:5px;flex:none}
-.logo svg{flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}.logo-ok{width:86px;height:48px}.logo-wort{width:93px;height:20px}
+.logo svg{flex:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}.logo-ok{width:70px;height:39px}.logo-wort{width:93px;height:20px}
 .rohr{stroke:var(--farbe);stroke-width:4.6;filter:drop-shadow(0 0 2px var(--schein)) drop-shadow(0 0 9px var(--schein))}.rohr.gelb{--farbe:#ffc21f;--schein:rgba(255,176,20,.6)}.rohr.blau{--farbe:#3d9bff;--schein:rgba(45,130,255,.65)}
 .logo-ok .blau{stroke-width:3.4}.logo-wort .rohr{stroke-width:3.3}.kern{stroke:#fff8e2;stroke-width:1.7}.blau .kern{stroke:#e6f5ff;stroke-width:1.3}
 .logo:hover .rohr{filter:drop-shadow(0 0 3px var(--schein)) drop-shadow(0 0 14px var(--farbe))}
@@ -140,7 +140,7 @@ footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0
 [data-reiter=uebersicht] .kopf{flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(260px,21vw,360px)}
 @media(max-width:1180px){.szene{background-image:linear-gradient(90deg,rgba(4,8,22,.8),rgba(4,8,22,.6) 60%,rgba(4,8,22,.1) 85%),linear-gradient(rgba(4,8,22,.5),transparent 90px),url(../img/neon.webp)}}
 @media(max-width:1180px){.tabs a{padding:9px 10px}.tabs .icon{display:none}.tile,.w3,.w5,.w7{grid-column:span 6}.w8,.w12{grid-column:span 12}.hoch{grid-row:auto}}
-@media(max-width:1180px){.logo{gap:10px}.logo-ok{height:38px;width:68px}.logo-wort{height:16px;width:74px}}
+@media(max-width:1180px){.logo{gap:10px}.logo-ok{height:32px;width:57px}.logo-wort{height:16px;width:74px}}
 @media(min-width:761px) and (max-width:940px){.logo-wort{display:none}}
 @media(max-width:980px){.buehne{grid-template-columns:1fr}.messung{columns:1}}
 @media(max-width:760px){
