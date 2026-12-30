@@ -70,7 +70,7 @@ export function holePanel(score, round, ref, changed) {
     h('div', { class: 'historie' }, h('h3', null, `Historie von Bahn ${ref}`),
       all.length ? h('div', { class: 'zahlen' }, figure('Runden', num(all.length)), sure.length > 0 && figure('Schnitt', num(mean(sure), 1)), sure.length > 0 && figure('Bestes Ergebnis', num(Math.min(...sure)))) : h('p', { class: 'note' }, 'Noch keine Runde mit einem Wert für diese Bahn.'),
       all.length > 0 && !sure.length && h('p', { class: 'note' }, 'Schnitt und bestes Ergebnis erscheinen, sobald du Werte bestätigt hast.'),
-      last.length > 2 && columnChart({ label: `Schläge auf Bahn ${ref}`, height: 110, fmt: (v) => num(v), columns: last.map(({ a, c }) => ({ title: dFull(a.date), tick: `${Number(a.date.slice(8))}.${Number(a.date.slice(5, 7))}.`, parts: [{ name: c.ok ? 'Bestätigt' : 'Geschätzt', color: c.ok ? '#d28e05' : '#7d6a43', value: c.n }] })) }),
+      last.length > 2 && columnChart({ label: `Schläge auf Bahn ${ref}`, height: 110, fmt: (v) => num(v), columns: last.map(({ a, c }) => ({ title: dFull(a.date), tick: `${Number(a.date.slice(8))}.${Number(a.date.slice(5, 7))}.`, parts: [{ name: c.ok ? 'Bestätigt' : 'Geschätzt', color: c.ok ? '#ffcf33' : '#7d6a43', value: c.n }] })) }),
       all.length > 0 && h('div', { class: 'tile-table', tabindex: '0', role: 'region', 'aria-label': `Historie von Bahn ${ref}` }, dataTable(['Datum', 'Schläge', 'Zum Par', 'Stand'], all.map(({ a, c }) => [dFull(a.date), c.n, c.par ? toPar(c.n - c.par) : '–', c.ok ? 'bestätigt' : 'geschätzt'])))),
   ];
 }

@@ -1,1 +1,1 @@
-{"name":"OK Garmin","short_name":"OK Garmin","lang":"de","start_url":"./","display":"standalone","background_color":"#080f1c","theme_color":"#080f1c","icons":[{"src":"img/icon.svg","sizes":"any","type":"image/svg+xml"},{"src":"img/icon-180.png","sizes":"180x180","type":"image/png"}]}
+{"name":"OK Garmin","short_name":"OK Garmin","lang":"de","start_url":"./","display":"standalone","background_color":"#050917","theme_color":"#050917","icons":[{"src":"img/icon.svg","sizes":"any","type":"image/svg+xml"},{"src":"img/icon-180.png","sizes":"180x180","type":"image/png"}]}

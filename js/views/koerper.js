@@ -4,12 +4,12 @@ import { dShort, dur, num, weekStart, signed } from '../format.js';
 import { baseline, isNum, mean, movingAverage } from '../metrics.js';
 import { head, rangePicker, figure } from './teile.js';
 
-const STAGES = [['deepS', 'Tief', '#2370cd'], ['lightS', 'Leicht', '#6aabf1'], ['remS', 'REM', '#cce3fd']];
+const STAGES = [['deepS', 'Tief', '#3f8dff'], ['lightS', 'Leicht', '#a5dcff'], ['remS', 'REM', '#ffcf33']];
 export function koerper(ctx) {
   const all = ctx.data.days, days = ctx.inRange(all), from = all.length - days.length, last = all.at(-1);
   const byWeek = days.length > 45, groups = byWeek ? [...Map.groupBy(days, (d) => weekStart(d.date))] : days.map((d) => [d.date, [d]]);
   const avg = (list, k) => mean(list.map((d) => d[k])), hrs = (v) => (isNum(v) ? v / 3600 : null);
-  const chart = (title, key, { unit = '', digits = 0, band, smooth, color = '#338ced', span = 'w6', note, min } = {}) => {
+  const chart = (title, key, { unit = '', digits = 0, band, smooth, color = '#4fb4ff', span = 'w6', note, min } = {}) => {
     const vals = days.map((d) => d[key]), b = band ? baseline(all.map((d) => d[key])).slice(from) : null, fmt = (v) => num(v, digits);
     const ma = smooth ? movingAverage(all.map((d) => d[key]), 7).slice(from) : null, now = (smooth ? ma : vals).findLast(isNum), first = (smooth ? ma : vals).find(isNum);
     return tile(title, { span, note, table: () => ({ head: ['Tag', title], rows: days.toReversed().map((d) => [dShort(d.date), `${fmt(d[key])} ${unit}`]) }) },
@@ -26,7 +26,7 @@ export function koerper(ctx) {
       tile('Letzte Nacht', { note: 'Gemessen von deiner Uhr' }, h('p', { class: 'zahl' }, dur(last.sleepS).replace(' h', ''), h('small', null, 'Stunden')), h('dl', { class: 'warum' }, [['Schlafpunkte', `${num(last.sleepScore)} von 100`], ['Tiefschlaf', dur(last.deepS)], ['REM-Schlaf', dur(last.remS)], ['Leichter Schlaf', dur(last.lightS)], ['Wach gelegen', dur(last.awakeS)]].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b))))),
       chart('HRV in der Nacht', 'hrv', { unit: 'ms', band: true, note: 'Fläche: dein Normalbereich' }), chart('Ruhepuls', 'restHr', { unit: 'Schläge/min', band: true, note: 'Fläche: dein Normalbereich' }),
       tile('Body Battery', { span: 'w6', note: byWeek ? 'Spanne pro Tag, Wochenschnitt' : 'Tiefst- bis Höchstwert pro Tag', table: () => ({ head: ['Tag', 'Tief', 'Hoch'], rows: days.toReversed().map((d) => [dShort(d.date), num(d.bbLow), num(d.bbHigh)]) }) },
-        columnChart({ label: 'Body Battery', height: 180, range: [0, 100], color: '#338ced', columns: groups.map(([d, l]) => ({ title: byWeek ? `Woche ab ${dShort(d)}` : dShort(d), tick: dShort(d), lo: avg(l, 'bbLow'), hi: avg(l, 'bbHigh') })) })),
+        columnChart({ label: 'Body Battery', height: 180, range: [0, 100], color: '#ffcf33', columns: groups.map(([d, l]) => ({ title: byWeek ? `Woche ab ${dShort(d)}` : dShort(d), tick: dShort(d), lo: avg(l, 'bbLow'), hi: avg(l, 'bbHigh') })) })),
       chart('Stress', 'stress', { unit: 'von 100', smooth: true, note: 'Tagesmittel, niedriger ist besser' }),
       chart('Gewicht', 'weight', { unit: 'kg', digits: 1, smooth: true }), chart('Schritte', 'steps', { smooth: true, min: 0 })),
   ];

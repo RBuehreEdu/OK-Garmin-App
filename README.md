@@ -29,6 +29,10 @@ Dieses Repository ist **öffentlich**. Hier liegen nur die Webseite und erfunden
 
 `js/golfbuch.js` speichert und gleicht Einträge zwischen Geräten ab, `js/views/scorekarte.js` zeigt sie an.
 
+## Aussehen
+
+Cyberpunk-Look in Gelb und Nachtblau. Die Straße mit der Neonreklame (`img/neon.webp`, fürs Handy `img/neon-mobil.webp`) ist selbst in 3D gerendert. Farben der Oberfläche stehen in `css/style.css`, die der Sportarten in `js/format.js`.
+
 ## Schwunganalyse
 
 `js/schwung-video.js` liest das Video Bild für Bild und erkennt die Körperpunkte: erst grob über das ganze Video, dann jedes Bild des gefundenen Schwungs. `js/schwung.js` rechnet ohne Browser und findet daraus Positionen, Messwerte und Hinweise. `js/views/schwung.js` zeigt alles an.
