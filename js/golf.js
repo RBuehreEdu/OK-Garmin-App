@@ -9,10 +9,10 @@ const OPEN = ['paths', 'streams', 'hedges'];
 // Bilder liegen im privaten Daten-Repository, nur Pfade unterhalb von data/courses sind erlaubt.
 const IMAGE = /^data\/courses\/(?:[\w-]+\/)*[\w-]+\.(webp|png|jpg)$/;
 
-/** Spurpunkte: [Breite, Länge] oder [Breite, Länge, Sekunden seit Start] */
+/** Spurpunkte: [Breite, Länge], dazu wenn vorhanden Sekunden seit Start und Schritte je Minute */
 export function cleanTrack(t) {
   if (!Array.isArray(t)) return null;
-  const pts = t.filter(isPoint).map((p) => [p[0], p[1], isNum(p[2]) ? p[2] : null]);
+  const pts = t.filter(isPoint).map((p) => [p[0], p[1], isNum(p[2]) ? p[2] : null, isNum(p[3]) ? p[3] : null]);
   return pts.length >= 20 ? pts : null;
 }
 
@@ -57,7 +57,7 @@ export const lengthOf = (pts, proj) => {
   for (let i = 1; i < pts.length; i++) { const a = proj(pts[i - 1]), b = proj(pts[i]); s += Math.hypot(a[0] - b[0], a[1] - b[1]); }
   return s;
 };
-function distToLine(p, l) {
+export function distToLine(p, l) {
   let best = Infinity;
   for (let i = 1; i < l.length; i++) {
     const [ax, ay] = l[i - 1], dx = l[i][0] - ax, dy = l[i][1] - ay, n = dx * dx + dy * dy;
@@ -65,24 +65,4 @@ function distToLine(p, l) {
     best = Math.min(best, Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy));
   }
   return best;
-}
-
-/**
- * Welche Bahnen wurden gelaufen und wie lange? Jeder Punkt zählt zur nächsten
- * Bahn im Umkreis von 45 m. Eine Bahn gilt als gespielt, wenn die Spur an
- * Abschlag und Grün vorbeikommt.
- */
-export function roundStats(track, course) {
-  const proj = projector(course.outlines[0][0]);
-  const pts = track.map(proj), holes = course.holes.map((h) => ({ ...h, m: h.line.map(proj) }));
-  const seconds = new Map();
-  pts.forEach((p, i) => {
-    if (i === 0) return;
-    let best = null, d = 45;
-    for (const h of holes) { const x = distToLine(p, h.m); if (x < d) { d = x; best = h; } }
-    const dt = track[i][2] !== null && track[i - 1][2] !== null ? track[i][2] - track[i - 1][2] : 0;
-    if (best && dt > 0 && dt < 900) seconds.set(best.ref, (seconds.get(best.ref) || 0) + dt);
-  });
-  const near = (q) => pts.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 45);
-  return holes.map((h) => ({ ref: h.ref, par: h.par, lengthM: h.lengthM ?? Math.round(lengthOf(h.line, proj)), played: near(h.m[0]) && near(h.m.at(-1)), seconds: seconds.get(h.ref) || null }));
 }

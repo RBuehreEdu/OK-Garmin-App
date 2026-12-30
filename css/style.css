@@ -139,3 +139,12 @@ footer{color:#c3cede;font-size:13px;margin-top:26px;max-width:85ch;text-shadow:0
 .akt .weg{display:none}.akt td .name span:last-child{white-space:normal}.akt th,.akt td{padding-right:8px}dialog{padding:18px}}
 @media(prefers-reduced-motion:no-preference){.dim,.tile,.knopf,.tag{transition:opacity .12s,background .12s}}
 @media(forced-colors:active){.tile{border:1px solid}}
+/* Scorekarte */
+.scorekarte .oben{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}.felder{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:12px}
+.karte-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 36px}.karte-liste li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--linie)}
+.bahn-knopf{background:none;border:0;padding:4px 0;text-align:left}.bahn-knopf b{font-weight:600;display:block}.bahn-knopf small{color:var(--ink3);font-size:13px}.bahn-knopf:hover b{color:var(--blau)}
+.zaehler{display:flex;align-items:center;gap:4px}.zaehler button{width:42px;height:42px;border-radius:11px;border:1px solid var(--linie);background:rgba(160,190,235,.08);font-size:19px;line-height:1}.zaehler button:hover{background:rgba(160,190,235,.18)}.zaehler button:disabled{opacity:.35;cursor:default}
+.zaehler output{min-width:34px;text-align:center;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}.zaehler.ok output{color:var(--ink)}.zaehler .haken{margin-left:6px;color:var(--ink3)}.zaehler .haken[aria-pressed=true]{background:var(--gut);border-color:transparent;color:#06250e}
+.eintrag{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;border-block:1px solid var(--linie);padding:12px 0}.historie{display:grid;gap:12px}
+.karte .halt circle{fill:#fff;stroke:#141c14;stroke-width:2}.karte .halt text{fill:#141c14;font-size:15px}
+@media(max-width:760px){.karte-liste li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.karte-liste .note{grid-column:1;grid-row:2}.karte-liste .zaehler{grid-row:1/3;grid-column:2}.felder{grid-template-columns:1fr 1fr;width:100%}}

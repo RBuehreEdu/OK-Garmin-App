@@ -16,7 +16,7 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
     "avgHr": 138, "maxHr": 155, "avgPower": null, "calories": 480,
     "load": null,               // fehlt der Wert, wird er aus Dauer und Puls berechnet
     "zones": [300, 1900, 400, 100, 0],                 // Sekunden in Zone 1 bis 5
-    "track": [[55.0, 4.0, 0], [55.0001, 4.0002, 12]]   // Breite, Länge, Sekunden; nur für Wanderungen nötig
+    "track": [[55.0, 4.0, 0], [55.0001, 4.0002, 12, 104]]   // Breite, Länge, Sekunden, Schritte je Minute (freiwillig); nur für Wanderungen nötig
   }],
   "days": [{
     "date": "2026-01-30",
@@ -40,3 +40,18 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
 ## Golf-Erkennung
 
 Eine Einheit der Sportart `sonstiges` oder `golf` gilt als Golfrunde, wenn mindestens 60 % der Spurpunkte innerhalb der Umrisse eines hinterlegten Platzes liegen. Andere Wanderungen bleiben Wanderungen.
+
+## Golfeinträge
+
+`data/golf.json` schreibt die Webseite selbst. Jeder Eintrag trägt seine Uhrzeit, beim Abgleich gewinnt der neuere. `n: null` heißt gelöscht.
+
+```jsonc
+{
+  "schema": 1,
+  "handicap": { "2026-05-01": { "value": 28.4, "at": "2026-05-01T16:00:00.000Z" } },   // besser als Platzstandard: negativ
+  "rounds": { "1": {                                                                   // id der Einheit
+    "players": { "n": 2, "at": "2026-05-01T16:00:00.000Z" },
+    "holes": { "10": { "n": 6, "at": "2026-05-01T16:00:00.000Z" } }                     // nur bestätigte Schläge
+  } }
+}
+```

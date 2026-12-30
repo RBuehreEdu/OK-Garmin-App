@@ -83,7 +83,8 @@ test('Zugang: Schlüssel geht nur an api.github.com, Fehler sind verständlich',
   await assert.rejects(fetchPrivate({ repo: 'a/b', token: 't' }, async () => new Response('', { status: 404 })), /keine Datei/);
 });
 
-import { cleanCourse, courseFor, roundStats, inside } from '../js/golf.js';
+import { cleanCourse, courseFor, inside } from '../js/golf.js';
+import { roundStats } from '../js/schlaege.js';
 test('Golf: Runde auf dem Platz wird erkannt, Wanderung daneben nicht', () => {
   const { d } = setup();
   const golf = d.activities.filter((a) => a.sport === 'golf');
