@@ -1,0 +1,32 @@
+<strings>
+    <string id="AppName">Golf Round</string>
+    <string id="Hole">Hole</string>
+    <string id="StartHole">Start at hole</string>
+    <string id="PressStart">START to begin</string>
+    <string id="GpsWait">Waiting for GPS</string>
+    <string id="GpsOk">GPS ready</string>
+    <string id="Total">Total</string>
+    <string id="FromLast">from last shot</string>
+    <string id="SwingSeen">Swing? UP counts</string>
+    <string id="Removed">Shot removed</string>
+    <string id="Paused">Paused</string>
+    <string id="NoRecord">Recording failed</string>
+    <string id="MenuTitle">Round</string>
+    <string id="Resume">Resume</string>
+    <string id="Pause">Pause</string>
+    <string id="PickHole">Holes and score</string>
+    <string id="Swing">Swing alert</string>
+    <string id="SwingOff">Off</string>
+    <string id="SwingFull">Full swings</string>
+    <string id="SwingShort">Short swings too</string>
+    <string id="Save">Save</string>
+    <string id="Discard">Discard round</string>
+    <string id="DiscardAsk">Discard round?</string>
+    <string id="Saved">Round saved</string>
+    <string id="NotSaved">Saving failed</string>
+    <string id="Shots">shots</string>
+    <string id="Holes">holes</string>
+    <string id="FieldShots">Shots</string>
+    <string id="FieldHole">Hole</string>
+    <string id="FieldTotal">Total shots</string>
+</strings>

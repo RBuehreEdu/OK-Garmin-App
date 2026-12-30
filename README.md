@@ -27,6 +27,8 @@ Dieses Repository ist **öffentlich**. Hier liegen nur die Webseite und erfunden
 
 `js/schlaege.js` ordnet die Spur den Bahnen zu und sucht Halte: Stellen, an denen die Uhr mindestens 12 Sekunden keine Schritte oder kaum Bewegung meldet. Schläge = Abschlag + Halte bis zum Grün + zwei Putts. Bei mehreren Spielern zählt jeder Halt weniger, Par und Handicap dafür mehr. Die Gewichte sind Annahmen und nicht an echten Scorekarten geeicht. Bestätigte Werte verschieben künftige Schätzungen nach und nach in deine Richtung. Nicht erkennbar sind Strafschläge und die Zahl der Putts.
 
+Runden aus der eigenen Uhren-App (`uhr/`) bringen gezählte Schläge mit. Sie ersetzen die Schätzung und eichen sie für andere Runden. Eigene Einträge gehen vor.
+
 `js/golfbuch.js` speichert und gleicht Einträge zwischen Geräten ab, `js/views/scorekarte.js` zeigt sie an.
 
 ## Aussehen

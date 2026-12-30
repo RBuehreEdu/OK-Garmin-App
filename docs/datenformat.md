@@ -17,7 +17,8 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
     "load": null,               // fehlt der Wert, wird er aus Dauer und Puls berechnet
     "zones": [300, 1900, 400, 100, 0],                 // Sekunden in Zone 1 bis 5
     "track": [[55.0, 4.0, 0], [55.0001, 4.0002, 12, 104]],  // Breite, Länge, Sekunden, Schritte je Minute (freiwillig); nur für Wanderungen nötig
-    "shots": [[24, 76, 3.36, 1020, 303, 79, 100, null, 80, 1.15, null, 53.3]]   // Driving Range, siehe unten (freiwillig)
+    "shots": [[24, 76, 3.36, 1020, 303, 79, 100, null, 80, 1.15, null, 53.3]],  // Driving Range, siehe unten (freiwillig)
+    "score": { "card": [5, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "marks": [[55.0, 4.0, 5, 1, 1]] }   // Golf-App der Uhr, siehe unten (freiwillig)
   }],
   "days": [{
     "date": "2026-01-30",
@@ -49,6 +50,10 @@ Die Uhren-App „Golf Driving Range Pro“ schreibt ihre Werte als Entwicklerfel
 Sekunden seit Beginn, Swing Score (0 bis 100), Tempo (Rückschwung geteilt durch Abschwung), Rückschwung in ms, Abschwung in ms, Smoothness in %, Transition in %, Arc Consistency in %, Follow-Through in ms, Acceleration, Backswing Pace (Abweichung vom eigenen Schnitt der Einheit), Wrist Release in %.
 
 Follow-Through, Acceleration, Backswing Pace und Wrist Release werden gespeichert, aber nicht gezeigt, weil die App ihre Skala nicht erklärt.
+
+## Golf-App der Uhr
+
+`score` stammt aus der eigenen Uhren-App (`uhr/`). `card` sind die Schläge auf Bahn 1 bis 18, 0 heißt nicht gespielt. `marks` sind Orte einzelner Schläge: Breite, Länge, Sekunden seit Beginn, Bahn, Nummer des Schlags. Sie fehlen für nachgetragene Schläge und für Runden abseits eines Platzes. Eine Einheit mit `score` gilt immer als Golfrunde. Einträge aus `data/golf.json` gehen vor.
 
 ## Golfeinträge
 

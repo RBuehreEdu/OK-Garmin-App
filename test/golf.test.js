@@ -96,3 +96,21 @@ test('Eine beschädigte Datei wird nicht überschrieben, Beispieldaten werden ni
   const s = memory(), p = openBook({ access: null, fetcher: () => assert.fail(), storage: () => s }); p.setPlayers('x', 2); await p.flush();
   assert.equal(p.state, 'probe'); assert.equal(s.m.size, 0); assert.equal(p.book.rounds.x.players.n, 2);
 });
+
+test('Runde der Uhren-App: gezählte Schläge gelten sofort, eigene Einträge gehen vor', async () => {
+  // Die Ansicht legt beim Laden ein Element an, gerechnet wird ohne Browser.
+  const node = () => ({ setAttribute() {}, append() {}, addEventListener() {}, style: { setProperty() {} }, classList: { add() {} } });
+  globalThis.ResizeObserver ??= class { observe() {} };
+  globalThis.document ??= { createElement: node, createElementNS: node, body: node(), addEventListener() {} };
+  const { scoring } = await import('../js/views/scorekarte.js'), { normalize } = await import('../js/store.js');
+  const card = [5, 4, 7, ...Array(15).fill(0)], { track } = sampleRound(rnd(7), 2), day = '2026-05-01';
+  const raw = (o) => normalize({ schema: 1, days: [], courses: [sampleCourse()], activities: [{ id: '1', date: day, sport: 'golf', name: 'Golf', durationS: 900, score: { card, marks: [[55, 4, 5, 1, 1], [55, 4, 5, 1, 9]] }, ...o }] }, day).activities[0];
+  const a = raw({ track }), b = cleanBook({ rounds: { 1: { holes: { 2: { n: 6, at: at(1) } } } } }), c = normalize({ schema: 1, days: [], courses: [sampleCourse()], activities: [] }, day).courses[0];
+  assert.ok(a.courseId); assert.deepEqual(a.score.marks, [{ at: [55, 4], ref: 1, n: 1 }]);
+  const s = scoring({ book: { book: b } }, c, [a]), show = (r) => { const x = s.cell(a, r); return [x.n, x.ok, x.watch]; };
+  assert.deepEqual([1, 2, 3].map(show), [[5, true, true], [6, true, false], [7, true, true]]);
+  const home = raw({}); // Testrunde abseits eines Platzes
+  assert.equal(home.courseId, null); assert.equal(home.shots, null);
+  assert.deepEqual(scoring({ book: { book: b } }, null, [home]).stats(home).map((x) => x.ref), [1, 2, 3]);
+  assert.equal(raw({ score: { card: [1] } }).score, null);
+});
