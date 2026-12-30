@@ -1,0 +1,6 @@
+<fitContributions>
+    <fitField id="0" displayInChart="true" sortOrder="0" precision="0" chartTitle="@Strings.FieldTotal" dataLabel="@Strings.FieldTotal" unitLabel="@Strings.Shots" fillColor="#FFCC00"/>
+    <fitField id="3" displayInActivityLaps="true" sortOrder="1" precision="0" dataLabel="@Strings.FieldHole" unitLabel="@Strings.FieldHole"/>
+    <fitField id="4" displayInActivityLaps="true" sortOrder="2" precision="0" dataLabel="@Strings.FieldShots" unitLabel="@Strings.Shots"/>
+    <fitField id="5" displayInActivitySummary="true" sortOrder="3" precision="0" dataLabel="@Strings.FieldTotal" unitLabel="@Strings.Shots"/>
+</fitContributions>
