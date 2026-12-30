@@ -16,6 +16,14 @@ export function cleanTrack(t) {
   return pts.length >= 20 ? pts : null;
 }
 
+/** Runde aus der eigenen Uhren-App: 18 Schlagzahlen (0 = nicht gespielt) und Orte einzelner Schläge */
+export function cleanScore(s) {
+  const card = s?.card;
+  if (!Array.isArray(card) || card.length !== 18 || !card.every((n) => Number.isInteger(n) && n >= 0 && n <= 99) || !card.some(Boolean)) return null;
+  const marks = (Array.isArray(s.marks) ? s.marks : []).filter((m) => isPoint(m) && Number.isInteger(m[3]) && m[3] >= 1 && m[3] <= 18 && Number.isInteger(m[4]) && m[4] >= 1 && m[4] <= card[m[3] - 1]);
+  return { card, marks: marks.map((m) => ({ at: [m[0], m[1]], ref: m[3], n: m[4] })) };
+}
+
 export function cleanCourse(c) {
   if (!c || typeof c !== 'object') return null;
   const outlines = areas(c.outlines);
