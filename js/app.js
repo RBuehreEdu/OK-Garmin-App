@@ -5,6 +5,7 @@ import { cleanSettings, plan } from './coach.js';
 import { sampleData } from './sample.js';
 import { clearAccess, fetchPrivate, getAccess, getPrefs, normalize, setAccess, setPrefs } from './store.js';
 import { openBook } from './golfbuch.js';
+import { wetter } from './wetter.js';
 import { hideTip, mountTip } from './charts.js';
 
 import { uebersicht } from './views/uebersicht.js';
@@ -92,5 +93,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ctx
 document.addEventListener('visibilitychange', () => { if (!document.hidden && todayKey() !== ctx.today) location.reload(); });
 
 setData(sampleData(ctx.today)); render();
+wetter(document.querySelector('.szene'), document.getElementById('animation'));
 const access = getAccess();
 if (access?.token) fetchPrivate(access).then((raw) => { setData(raw, access); render(); }).catch((err) => accessDialog(err.message));
