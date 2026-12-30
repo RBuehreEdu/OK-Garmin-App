@@ -119,3 +119,13 @@ test('Bahnangaben bleiben erhalten, Bilder nur aus data/courses', () => {
   for (const bad of ['https://example.com/a.webp', 'data/courses/../../x.webp', 'data/dashboard.json', undefined]) assert.equal(c(bad).holes[0].image, null);
   assert.equal(roundStats([[55, 4], [55.003, 4.001]].map((p) => [...p, 0]), ok)[0].lengthM, 342);
 });
+
+test('Kurzplatz innerhalb einer Anlage gewinnt nur, wenn die Runde ganz darauf liegt', () => {
+  const box = (a, b, c, e) => [[a, b], [c, b], [c, e], [a, e]], big = cleanCourse({ id: 'gross', website: 'javascript:alert(1)', outlines: [box(55, 4, 55.01, 4.01)] }), small = cleanCourse({ id: 'kurz', website: 'https://example.org/', outlines: [box(55.001, 4.001, 55.004, 4.004)] });
+  const walk = (a, b) => Array.from({ length: 30 }, (_, i) => [a + (b - a) * (i / 29), 4.002, i]);
+  assert.deepEqual([big.website, small.website], [null, 'https://example.org/']);
+  for (const list of [[big, small], [small, big]]) {
+    assert.equal(courseFor(walk(55.0015, 55.0035), list).id, 'kurz');
+    assert.equal(courseFor(walk(55.0015, 55.009), list).id, 'gross');
+  }
+});

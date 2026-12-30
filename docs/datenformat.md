@@ -36,7 +36,7 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
 }
 ```
 
-`hcp`, `lengthM` und `image` sind freiwillig. `image` zeigt auf ein Bild im privaten Daten-Repository unterhalb von `data/courses`, das die Webseite erst beim Öffnen der Bahn lädt. `streams` sind Bäche und Gräben als Linien, `waterGuess` Teiche, deren Lage nur ungefähr stimmt. `hedges` sind Linien, `trees` einzelne Punkte. Gemalt wird der Platz in `js/karte.js`, die Farbe der Spur steht als `--spur` in `css/style.css`.
+`hcp`, `lengthM` und `image` sind freiwillig. `image` zeigt auf ein Bild im privaten Daten-Repository unterhalb von `data/courses`, das die Webseite erst beim Öffnen der Bahn lädt. `streams` sind Bäche und Gräben als Linien, `waterGuess` Teiche, deren Lage nur ungefähr stimmt. `hedges` sind Linien, `trees` einzelne Punkte. `note` ist ein kurzer Hinweis zum Plan, `website` die Seite des Clubs. Gemalt wird der Platz in `js/karte.js`, die Farbe der Spur steht als `--spur` in `css/style.css`.
 
 ## Golf-Erkennung
 
