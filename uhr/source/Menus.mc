@@ -9,10 +9,6 @@ function swingLabel(mode as Number) as ResourceId {
     return mode == SwingDetector.SHORT ? Rez.Strings.SwingShort : Rez.Strings.SwingFull;
 }
 
-function layoutLabel(layout as Number) as ResourceId {
-    return layout == Round.RING ? Rez.Strings.LayoutRing : Rez.Strings.LayoutGrid;
-}
-
 function openMenu(round as Round) as Void {
     var menu = new WatchUi.Menu2({ :title => Rez.Strings.MenuTitle });
     var live = round.state != Round.READY;
@@ -22,7 +18,6 @@ function openMenu(round as Round) as Void {
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.Save, null, :save, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PickHole, null, :holes, null));
     }
-    menu.addItem(new WatchUi.MenuItem(Rez.Strings.Layout, layoutLabel(round.layout), :layout, null));
     menu.addItem(new WatchUi.MenuItem(Rez.Strings.Swing, swingLabel(round.swing.mode), :swing, null));
     if (live) {
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.Discard, null, :discard, null));
@@ -43,11 +38,6 @@ class RoundMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :swing) {
             _round.setSwingMode((_round.swing.mode + 1) % 3);
             item.setSubLabel(swingLabel(_round.swing.mode));
-            return;
-        }
-        if (id == :layout) {
-            _round.setLayout(_round.layout == Round.RING ? Round.GRID : Round.RING);
-            item.setSubLabel(layoutLabel(_round.layout));
             return;
         }
         if (id == :holes) {

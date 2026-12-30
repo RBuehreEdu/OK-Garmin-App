@@ -12,7 +12,6 @@ import Toybox.WatchUi;
 //! Eine Golfrunde: Aufzeichnung, Schläge, GPS und Schwung-Hinweis
 class Round {
     enum { READY, RUNNING, PAUSED, DONE }
-    enum { GRID, RING }
 
     private const HINT_MS = 15000;
     private const NOTE_MS = 2000;
@@ -22,7 +21,6 @@ class Round {
     public var swing as SwingDetector = new SwingDetector();
     public var gps as Number = Position.QUALITY_NOT_AVAILABLE;
     public var saved as Boolean = false;
-    public var layout as Number = GRID;
 
     private var _session as Session?;
     private var _fTotal as Field?;
@@ -45,10 +43,6 @@ class Round {
         var m = Application.Storage.getValue("swing");
         if (m instanceof Number) {
             swing.mode = m;
-        }
-        var l = Application.Storage.getValue("layout");
-        if (l instanceof Number && l == RING) {
-            layout = RING;
         }
     }
 
@@ -209,11 +203,6 @@ class Round {
         swing.mode = mode;
         _hintAt = null;
         Application.Storage.setValue("swing", mode);
-    }
-
-    function setLayout(value as Number) as Void {
-        layout = value;
-        Application.Storage.setValue("layout", value);
     }
 
     //! Meter seit dem letzten Schlag auf dieser Bahn, null ohne Schlag oder GPS

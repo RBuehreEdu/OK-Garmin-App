@@ -5,7 +5,6 @@
     <string id="PressStart">START to begin</string>
     <string id="GpsWait">Waiting for GPS</string>
     <string id="GpsOk">GPS ready</string>
-    <string id="Total">Total</string>
     <string id="FromLast">since shot</string>
     <string id="SwingSeen">Swing? UP counts</string>
     <string id="Removed">Shot removed</string>
@@ -29,9 +28,4 @@
     <string id="FieldShots">Shots</string>
     <string id="FieldHole">Hole</string>
     <string id="FieldTotal">Total shots</string>
-    <string id="Time">Time</string>
-    <string id="Distance">Distance</string>
-    <string id="Layout">Display</string>
-    <string id="LayoutGrid">Grid</string>
-    <string id="LayoutRing">Hole ring</string>
 </strings>

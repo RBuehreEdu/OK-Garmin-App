@@ -12,10 +12,10 @@ function str(id as ResourceId) as String {
 
 class RoundView extends WatchUi.View {
     private const YELLOW = 0xFFFF00;
-    private const CYAN = 0x00FFFF;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
     private const CENTER = Graphics.TEXT_JUSTIFY_CENTER;
     private const RIGHT = Graphics.TEXT_JUSTIFY_RIGHT;
+    private const WHITE = Graphics.COLOR_WHITE;
 
     private var _round as Round;
     private var _timer as Timer.Timer = new Timer.Timer();
@@ -59,98 +59,56 @@ class RoundView extends WatchUi.View {
 
     private function drawReady(dc as Dc) as Void {
         var ok = _round.gps >= Position.QUALITY_USABLE;
-        text(dc, 0.16f, Graphics.FONT_XTINY, ok ? Graphics.COLOR_GREEN : Graphics.COLOR_RED,
+        text(dc, 0.16f, Graphics.FONT_XTINY, ok ? WHITE : YELLOW,
             str(ok ? Rez.Strings.GpsOk : Rez.Strings.GpsWait));
-        text(dc, 0.32f, Graphics.FONT_SMALL, Graphics.COLOR_LT_GRAY, str(Rez.Strings.StartHole));
+        text(dc, 0.32f, Graphics.FONT_SMALL, WHITE, str(Rez.Strings.StartHole));
         text(dc, 0.54f, Graphics.FONT_NUMBER_HOT, YELLOW, _round.card.hole.toString());
         var n = _round.currentNote();
-        text(dc, 0.82f, Graphics.FONT_XTINY, n == null ? Graphics.COLOR_WHITE : Graphics.COLOR_RED,
+        text(dc, 0.82f, Graphics.FONT_XTINY, n == null ? WHITE : YELLOW,
             str(n == null ? Rez.Strings.PressStart : n));
     }
 
+    //! Außen 18 Abschnitte: gespielte Bahnen gelb, die aktuelle weiß. Alle Maße für 260 Pixel Breite.
     private function drawPlay(dc as Dc) as Void {
         var info = Activity.getActivityInfo();
-        if (_round.layout == Round.RING) {
-            drawRing(dc, info);
-        } else {
-            drawGrid(dc, info);
-        }
-    }
-
-    //! Felder mit Trennlinien
-    private function drawGrid(dc as Dc, info as Activity.Info?) as Void {
-        number(dc, 130, 32, Graphics.FONT_NUMBER_MILD, Graphics.COLOR_WHITE, clock(), CENTER);
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
-        rule(dc, 14, 54, 246);
-        rule(dc, 0, 120, 260);
-        rule(dc, 0, 166, 260);
-        rule(dc, 26, 212, 234);
-        middle(dc, 67, 98, 47, YELLOW);
-        at(dc, 22, 143, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.Time), LEFT);
-        number(dc, 240, 143, Graphics.FONT_NUMBER_MEDIUM, Graphics.COLOR_WHITE, duration(info), RIGHT);
-        at(dc, 26, 189, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.Distance), LEFT);
-        at(dc, 234, 196, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "km", RIGHT);
-        number(dc, 204, 189, Graphics.FONT_NUMBER_MEDIUM, Graphics.COLOR_WHITE, kilometers(info), RIGHT);
-        var state = status();
-        if (state != null) {
-            dc.setColor(state[1] as ColorType, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(0, px(dc, 213), dc.getWidth(), dc.getHeight());
-            at(dc, 130, 229, Graphics.FONT_XTINY, state[1] == Graphics.COLOR_RED ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK, state[0] as String, CENTER);
-        } else {
-            at(dc, 130, 229, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, lastShot(), CENTER);
-        }
-    }
-
-    //! Außen 18 Abschnitte: gespielte Bahnen gelb, die aktuelle hellblau
-    private function drawRing(dc as Dc, info as Activity.Info?) as Void {
         var card = _round.card;
         var c = dc.getWidth() / 2;
         dc.setPenWidth(px(dc, 9));
         for (var i = 0; i < card.HOLES; i++) {
             var from = 88 - i * 20;
-            dc.setColor(i + 1 == card.hole ? CYAN : card.strokes(i + 1) > 0 ? YELLOW : Graphics.COLOR_DK_GRAY,
+            dc.setColor(i + 1 == card.hole ? WHITE : card.strokes(i + 1) > 0 ? YELLOW : Graphics.COLOR_DK_GRAY,
                 Graphics.COLOR_TRANSPARENT);
             dc.drawArc(c, c, c - px(dc, 6), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 16 + 360) % 360);
         }
-        number(dc, 130, 42, Graphics.FONT_NUMBER_MILD, Graphics.COLOR_WHITE, clock(), CENTER);
-        middle(dc, 72, 101, 60, CYAN);
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+        number(dc, 130, 42, Graphics.FONT_NUMBER_MILD, WHITE, clock(), CENTER);
+        at(dc, 86, 72, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.Hole), CENTER);
+        number(dc, 86, 102, Graphics.FONT_NUMBER_MILD, WHITE, card.hole.toString(), CENTER);
+        at(dc, 174, 72, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.FieldShots), CENTER);
+        number(dc, 174, 102, Graphics.FONT_NUMBER_MILD, WHITE, card.strokes(card.hole).toString(), CENTER);
+        dc.setColor(YELLOW, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
-        rule(dc, 30, 122, 230);
-        number(dc, 130, 146, Graphics.FONT_NUMBER_MEDIUM, Graphics.COLOR_WHITE, duration(info), CENTER);
+        dc.drawLine(px(dc, 30), px(dc, 122), px(dc, 230), px(dc, 122));
+        number(dc, 130, 146, Graphics.FONT_NUMBER_MEDIUM, WHITE, duration(info), CENTER);
         var km = kilometers(info);
         var half = (dc.getTextWidthInPixels(km, Graphics.FONT_NUMBER_MEDIUM)
             + dc.getTextWidthInPixels("km", Graphics.FONT_XTINY)) * 130 / dc.getWidth() + 2;
         number(dc, 130 - half, 188, Graphics.FONT_NUMBER_MEDIUM, YELLOW, km, LEFT);
         at(dc, 130 + half, 196, Graphics.FONT_XTINY, YELLOW, "km", RIGHT);
         var state = status();
-        at(dc, 130, 222, Graphics.FONT_XTINY, state == null ? Graphics.COLOR_LT_GRAY : state[1] as ColorType,
-            state == null ? lastShot() : state[0] as String, CENTER);
+        at(dc, 130, 222, Graphics.FONT_XTINY, state == null ? WHITE : YELLOW, state == null ? lastShot() : state, CENTER);
     }
 
-    //! Mittlere Reihe: Bahn, Schläge dieser Bahn, Schläge gesamt. Alle Maße für 260 Pixel Breite.
-    private function middle(dc as Dc, label as Number, y as Number, side as Number, color as ColorType) as Void {
-        var card = _round.card;
-        at(dc, side, label, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, str(Rez.Strings.Hole), CENTER);
-        at(dc, side, y, Graphics.FONT_MEDIUM, color, card.hole.toString(), CENTER);
-        at(dc, 130, label, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, str(Rez.Strings.FieldShots), CENTER);
-        number(dc, 130, y + 2, Graphics.FONT_NUMBER_MILD, Graphics.COLOR_WHITE, card.strokes(card.hole).toString(), CENTER);
-        at(dc, 260 - side, label, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, str(Rez.Strings.Total), CENTER);
-        at(dc, 260 - side, y, Graphics.FONT_MEDIUM, Graphics.COLOR_LT_GRAY, card.total().toString(), CENTER);
-    }
-
-    //! Hinweis, der gerade wichtiger ist als die Meter: [Text, Farbe]
-    private function status() as Array? {
+    //! Hinweis, der gerade wichtiger ist als die Meter
+    private function status() as String? {
         var n = _round.currentNote();
         if (_round.state == Round.PAUSED) {
-            return [str(Rez.Strings.Paused), Graphics.COLOR_RED];
+            return str(Rez.Strings.Paused);
         } else if (_round.hint()) {
-            return [str(Rez.Strings.SwingSeen), Graphics.COLOR_GREEN];
+            return str(Rez.Strings.SwingSeen);
         } else if (n != null) {
-            return [str(n), Graphics.COLOR_RED];
+            return str(n);
         } else if (_round.gps < Position.QUALITY_POOR) {
-            return [str(Rez.Strings.GpsWait), Graphics.COLOR_RED];
+            return str(Rez.Strings.GpsWait);
         }
         return null;
     }
@@ -172,10 +130,6 @@ class RoundView extends WatchUi.View {
 
     private function px(dc as Dc, v as Number) as Number {
         return v * dc.getWidth() / 260;
-    }
-
-    private function rule(dc as Dc, x1 as Number, y as Number, x2 as Number) as Void {
-        dc.drawLine(px(dc, x1), px(dc, y), px(dc, x2), px(dc, y));
     }
 
     private function at(dc as Dc, x as Number, y as Number, font as FontDefinition, color as ColorType, s as String, side as TextJustification) as Void {
@@ -206,11 +160,11 @@ class RoundView extends WatchUi.View {
 
     private function drawDone(dc as Dc) as Void {
         var card = _round.card;
-        text(dc, 0.20f, Graphics.FONT_SMALL, _round.saved ? Graphics.COLOR_GREEN : Graphics.COLOR_RED,
+        text(dc, 0.20f, Graphics.FONT_SMALL, WHITE,
             str(_round.saved ? Rez.Strings.Saved : Rez.Strings.NotSaved));
         text(dc, 0.48f, Graphics.FONT_NUMBER_HOT, YELLOW, card.total().toString());
-        text(dc, 0.68f, Graphics.FONT_SMALL, Graphics.COLOR_WHITE, str(Rez.Strings.Shots));
-        text(dc, 0.82f, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY,
+        text(dc, 0.68f, Graphics.FONT_SMALL, WHITE, str(Rez.Strings.Shots));
+        text(dc, 0.82f, Graphics.FONT_XTINY, WHITE,
             card.played().toString() + " " + str(Rez.Strings.Holes));
     }
 
