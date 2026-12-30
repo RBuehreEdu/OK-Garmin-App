@@ -3,6 +3,7 @@
 import { addDays, dayRange, weekday, diffDays } from './format.js';
 import { loadFromHr, clamp } from './metrics.js';
 import { sampleCourse, sampleRound } from './sample-golf.js';
+import { sampleShots } from './range.js';
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -47,6 +48,10 @@ export function sampleData(today) {
       r() < 0.35 ? 'swim' : null, r() < 0.5 ? 'int' : 'tempo', r() < 0.75 ? 'bike' : 'gym',
       'easy', r() < 0.35 ? 'gym' : r() < 0.4 ? 'golf' : 'bike', r() < 0.45 + warm * 0.25 ? 'golf' : r() < 0.12 ? 'hike' : r() < 0.06 ? 'soccer' : 'bikeLong', r() < 0.55 ? 'long' : 'bikeLong',
     ][wd];
+    if (ago > 0 && ago < 130 && ago % 12 === 3) {
+      const q = rng(ago + 900), shots = sampleShots(q, 30 + Math.floor(q() * 40)), durationS = shots.at(-1)[0] + 60;
+      activities.push({ id: `r-${date}`, date, start: '15:10', sport: 'golf', name: 'Golfspielen', durationS, distanceM: 0, ascentM: 0, avgHr: 84, maxHr: 104, calories: Math.round(durationS / 16), load: Math.round(loadFromHr(durationS, 84, hrMax, hrRest)), zones: null, shots });
+    }
     if (pick && scale && ago > 0 && r() > 0.1) {
       const [name, sport, kind, min, hr, speed] = S[pick];
       const round = pick === 'golf' ? sampleRound(rng(ago + 5), ago % 3 === 0 ? 9 : 18) : null;

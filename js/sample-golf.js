@@ -1,5 +1,6 @@
 // Ein frei erfundener 18-Loch-Platz mit Spuren. Die Koordinaten liegen
 // absichtlich mitten in der Nordsee, es gibt diesen Platz nicht.
+import { inside } from './golf.js';
 const LAT = 55.0, LON = 4.0, K = 111320, C = Math.cos((LAT * Math.PI) / 180);
 const ll = ([x, y]) => [Number((LAT - y / K).toFixed(6)), Number((LON + x / (K * C)).toFixed(6))];
 
@@ -50,6 +51,9 @@ export function sampleCourse() {
   });
   c.water = [blob([455, 195], 48, 17, 0.1), blob([850, 440], 26, 46, 0.2), blob([830, 660], 44, 20, -0.2)].map((b) => b.map(ll));
   c.woods = [blob([230, 130], 50, 38), blob([420, 370], 55, 24, 0.5), blob([1010, 420], 16, 60), blob([700, 440], 42, 44), blob([180, 520], 110, 60, 0.5), blob([1060, 230], 30, 45), blob([800, 100], 75, 36)].map((b) => b.map(ll));
+  // Bäume beiderseits der Bahnen, aber nie auf einer Spielfläche
+  const busy = [...c.fairways, ...c.greens, ...c.tees, ...c.bunkers, ...c.water, ...c.woods]; let n = 0;
+  c.trees = HOLES.flatMap(([pts]) => smooth(pts, 13).flatMap(([x, y]) => [-1, 1].map((side) => { n += 1; const a = n * 2.4, q = 34 + 9 * Math.sin(n * 1.7); return ll([x + Math.cos(a) * 7 + side * q * 0.7, y + Math.sin(a) * 7 + side * q * 0.7]); }))).filter((p, i) => i % 7 && !busy.some((b) => inside(p, b)));
   c.outlines = [[[20, 20], [330, -25], [760, 0], [1010, 10], [1160, 60], [1215, 300], [1200, 640], [1150, 780], [880, 815], [560, 770], [330, 620], [60, 440]].map(ll)];
   return c;
 }
@@ -57,19 +61,20 @@ export function sampleCourse() {
 export function sampleRound(rand, holes = 18) {
   const track = [], jit = (n) => (rand() - 0.5) * n;
   let t = 0, dist = 0, prev = null;
-  const go = (p, speed) => {
-    if (prev) { const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]); dist += d; t += d / speed; }
-    prev = p; track.push([...ll(p), Math.round(t)]);
+  const put = (p, steps) => { if (prev) dist += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; track.push([...ll(p), Math.round(t), steps]); };
+  const walk = (to) => {
+    const from = prev, n = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 15));
+    for (let i = 1; i <= n; i++) { t += 11; put([0, 1].map((k) => from[k] + ((to[k] - from[k]) * i) / n + (i < n ? jit(4) : 0)), 98 + Math.round(rand() * 10)); }
   };
+  // Stehen: der Ort zittert nur um einen Meter, die Uhr zählt keine Schritte
+  const stand = (s) => { const at = prev; for (const end = t + s; t < end;) { t += 11; put([at[0] + jit(1.5), at[1] + jit(1.5)], 0); } };
   for (const [pts, par] of HOLES.slice(0, holes)) {
-    t += 60 + rand() * 90;
-    const drift = jit(44), s = smooth(pts, 24);
-    s.forEach((p, i) => {
-      const e = Math.sin((i / (s.length - 1)) * Math.PI);
-      go([p[0] + drift * e + jit(7), p[1] - drift * 0.7 * e + jit(7)], 1.15);
-      if (i && i % Math.ceil(s.length / par) === 0) t += 35 + rand() * 45;
-    });
-    for (let k = 0; k < 4; k++) { t += 30 + rand() * 25; go([pts.at(-1)[0] + jit(16), pts.at(-1)[1] + jit(16)], 0.8); }
+    const s = smooth(pts, 6), shots = Math.max(1, par - 2 + Math.floor(rand() * 2.6));
+    if (prev) walk([pts[0][0] + jit(6), pts[0][1] + jit(6)]); else put(pts[0], 0);
+    stand(45 + rand() * 80);
+    // Bälle liegen links und rechts der Ideallinie, der letzte Halt vor dem Grün
+    for (let k = 1; k < shots; k++) { const q = s[Math.round((s.length - 1) * Math.min(0.88, (k / shots) * (0.92 + rand() * 0.14)))]; walk([q[0] + jit(34), q[1] + jit(34)]); stand(28 + rand() * 35); }
+    for (let k = 0; k < 2; k++) { walk([pts.at(-1)[0] + jit(12), pts.at(-1)[1] + jit(12)]); stand(25 + rand() * 25); }
   }
   return { track, durationS: Math.round(t), distanceM: Math.round(dist) };
 }

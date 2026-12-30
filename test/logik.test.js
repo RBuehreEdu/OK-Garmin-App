@@ -83,10 +83,11 @@ test('Zugang: Schlüssel geht nur an api.github.com, Fehler sind verständlich',
   await assert.rejects(fetchPrivate({ repo: 'a/b', token: 't' }, async () => new Response('', { status: 404 })), /keine Datei/);
 });
 
-import { cleanCourse, courseFor, roundStats, inside } from '../js/golf.js';
+import { cleanCourse, courseFor, inside } from '../js/golf.js';
+import { roundStats } from '../js/schlaege.js';
 test('Golf: Runde auf dem Platz wird erkannt, Wanderung daneben nicht', () => {
   const { d } = setup();
-  const golf = d.activities.filter((a) => a.sport === 'golf');
+  const golf = d.activities.filter((a) => a.sport === 'golf' && !a.shots);
   assert.ok(golf.length > 5 && golf.every((a) => a.courseId === 'beispielplatz'));
   const away = golf[0].track.map(([a, b, t]) => [a + 0.05, b, t]);
   assert.equal(courseFor(away, d.courses), null);
@@ -97,7 +98,7 @@ test('Golf: Runde auf dem Platz wird erkannt, Wanderung daneben nicht', () => {
 });
 test('Golf: 18 Bahnen gespielt, bei 9 Loch nur die ersten neun', () => {
   const { d } = setup();
-  for (const a of d.activities.filter((x) => x.sport === 'golf').slice(0, 8)) {
+  for (const a of d.activities.filter((x) => x.sport === 'golf' && !x.shots).slice(0, 8)) {
     const n = roundStats(a.track, d.courses[0]).filter((h) => h.played).length;
     assert.ok(a.distanceM > 5000 ? n === 18 : n >= 9 && n <= 11, `${n} Bahnen bei ${a.distanceM} m`);
   }
