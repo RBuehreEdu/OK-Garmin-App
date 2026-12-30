@@ -7,6 +7,7 @@ import { mean, sum } from '../metrics.js';
 import { head, figure, segment } from './teile.js';
 import { fetchImage } from '../store.js';
 import { schwung } from './schwung.js';
+import { range } from './range.js';
 import { holePanel, scorecard, scoring } from './scorekarte.js';
 
 /** Zeichnet den Platz aus seinen Flächen, längere Seite waagerecht, darüber die Spur.
@@ -69,9 +70,10 @@ function holeTile(course, map, stats, track, ref, panel) {
 
 let picked = null, bereich = 'runden';
 export function golf(ctx) {
-  const wahl = segment('Golfbereich', [['runden', 'Runden'], ['schwung', 'Schwunganalyse']], bereich, (v) => { bereich = v; ctx.render(); });
+  const wahl = segment('Golfbereich', [['runden', 'Runden'], ['range', 'Driving Range'], ['schwung', 'Schwunganalyse']], bereich, (v) => { bereich = v; ctx.render(); });
   if (bereich === 'schwung') { ctx.fuss = 'Diese Auswertung ersetzt keinen Trainer. Wenn eine Übung Schmerzen macht, lass sie weg.'; return [head('Schwunganalyse', 'Wähle ein Video aus und sieh dir deinen Schwung Bild für Bild an, mit Tempo, Körperhaltung und passenden Übungen.', wahl), schwung()]; }
-  const rounds = ctx.data.activities.filter((a) => a.sport === 'golf'), mapped = rounds.filter((a) => a.courseId), round = mapped.find((a) => a.id === picked) || mapped[0];
+  if (bereich === 'range') return range(ctx, wahl);
+  const rounds = ctx.data.activities.filter((a) => a.sport === 'golf' && !a.shots), mapped = rounds.filter((a) => a.courseId), round = mapped.find((a) => a.id === picked) || mapped[0];
   if (!round) return [head('Noch keine Golfrunde erkannt', 'Zeichne deine Runde wie gewohnt als Wanderung auf. Liegt sie auf einem hinterlegten Golfplatz, erscheint sie hier auf dem Platzplan.', wahl),
     ctx.data.courses.length ? h('div', { class: 'grid' }, ctx.data.courses.map((c) => tile(c.name, { span: 'w12' }, golfMap(c), c.source && h('p', { class: 'note' }, c.source)))) : null];
 
