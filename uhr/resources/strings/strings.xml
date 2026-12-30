@@ -7,7 +7,7 @@
     <string id="GpsOk">GPS ready</string>
     <string id="Total">Total</string>
     <string id="FromLast">from last shot</string>
-    <string id="SwingSeen">Swing? START counts</string>
+    <string id="SwingSeen">Swing? UP counts</string>
     <string id="Removed">Shot removed</string>
     <string id="Paused">Paused</string>
     <string id="NoRecord">Recording failed</string>
@@ -19,7 +19,7 @@
     <string id="SwingOff">Off</string>
     <string id="SwingFull">Full swings</string>
     <string id="SwingShort">Short swings too</string>
-    <string id="Save">Finish and save</string>
+    <string id="Save">Save</string>
     <string id="Discard">Discard round</string>
     <string id="DiscardAsk">Discard round?</string>
     <string id="Saved">Round saved</string>

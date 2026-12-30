@@ -7,7 +7,7 @@
     <string id="GpsOk">GPS bereit</string>
     <string id="Total">Gesamt</string>
     <string id="FromLast">vom letzten Schlag</string>
-    <string id="SwingSeen">Schwung? START zählt</string>
+    <string id="SwingSeen">Schwung? UP zählt</string>
     <string id="Removed">Schlag entfernt</string>
     <string id="Paused">Pause</string>
     <string id="NoRecord">Aufzeichnung geht nicht</string>
@@ -19,7 +19,7 @@
     <string id="SwingOff">Aus</string>
     <string id="SwingFull">Volle Schläge</string>
     <string id="SwingShort">Auch kurze Schläge</string>
-    <string id="Save">Beenden und speichern</string>
+    <string id="Save">Speichern</string>
     <string id="Discard">Runde verwerfen</string>
     <string id="DiscardAsk">Runde verwerfen?</string>
     <string id="Saved">Runde gespeichert</string>

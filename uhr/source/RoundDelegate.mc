@@ -1,7 +1,8 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! Tasten: START zählt, UP nimmt zurück, DOWN nächste Bahn, BACK öffnet das Menü
+//! Belegt wie Garmins Laufen: START/STOP startet und hält an, BACK/LAP geht zur nächsten Bahn.
+//! UP zählt einen Schlag, DOWN nimmt ihn zurück, beides auch in der Pause.
 class RoundDelegate extends WatchUi.BehaviorDelegate {
     private var _round as Round;
 
@@ -14,7 +15,8 @@ class RoundDelegate extends WatchUi.BehaviorDelegate {
         if (_round.state == Round.READY) {
             _round.start();
         } else if (_round.state == Round.RUNNING) {
-            _round.addStroke();
+            _round.pause();
+            openMenu(_round);
         } else if (_round.state == Round.PAUSED) {
             _round.resume();
         } else {
@@ -25,18 +27,18 @@ class RoundDelegate extends WatchUi.BehaviorDelegate {
 
     function onNextPage() as Boolean {
         if (_round.state == Round.READY) {
-            _round.card.step(1);
-        } else if (_round.state == Round.RUNNING) {
-            _round.nextHole();
+            _round.card.step(-1);
+        } else if (_round.state != Round.DONE) {
+            _round.removeStroke();
         }
         return done();
     }
 
     function onPreviousPage() as Boolean {
         if (_round.state == Round.READY) {
-            _round.card.step(-1);
-        } else if (_round.state == Round.RUNNING) {
-            _round.removeStroke();
+            _round.card.step(1);
+        } else if (_round.state != Round.DONE) {
+            _round.addStroke();
         }
         return done();
     }
@@ -45,8 +47,12 @@ class RoundDelegate extends WatchUi.BehaviorDelegate {
         if (_round.state == Round.READY || _round.state == Round.DONE) {
             return false; // Uhr schließt die App
         }
-        openMenu(_round);
-        return true;
+        if (_round.state == Round.RUNNING) {
+            _round.nextHole();
+        } else {
+            openMenu(_round);
+        }
+        return done();
     }
 
     function onMenu() as Boolean {

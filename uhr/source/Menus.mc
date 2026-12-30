@@ -15,8 +15,8 @@ function openMenu(round as Round) as Void {
     if (live) {
         var paused = round.state == Round.PAUSED;
         menu.addItem(new WatchUi.MenuItem(paused ? Rez.Strings.Resume : Rez.Strings.Pause, null, :pause, null));
-        menu.addItem(new WatchUi.MenuItem(Rez.Strings.PickHole, null, :holes, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.Save, null, :save, null));
+        menu.addItem(new WatchUi.MenuItem(Rez.Strings.PickHole, null, :holes, null));
     }
     menu.addItem(new WatchUi.MenuItem(Rez.Strings.Swing, swingLabel(round.swing.mode), :swing, null));
     if (live) {

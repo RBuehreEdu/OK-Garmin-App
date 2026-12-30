@@ -33,6 +33,7 @@ class Round {
 
     private var _here as Array<Double>?;
     private var _marks as Array<Array<Double>?> = [] as Array<Array<Double>?>; // Orte der Schläge dieser Bahn
+    private var _lapHole as Number = 1;  // Bahn der laufenden Lap, in der Pause kann card.hole abweichen
     private var _hintAt as Number?;
     private var _hintPos as Array<Double>?;
     private var _note as ResourceId?;
@@ -71,6 +72,7 @@ class Round {
     function start() as Void {
         var s = null as Session?;
         try {
+            _lapHole = card.hole;
             s = ActivityRecording.createSession({
                 :name => "Golf",
                 :sport => Activity.SPORT_GOLF,
@@ -104,6 +106,7 @@ class Round {
             s.stop();
             state = PAUSED;
             _hintAt = null;
+            buzz(2);
         }
     }
 
@@ -112,6 +115,11 @@ class Round {
         if (s != null && state == PAUSED) {
             s.start();
             state = RUNNING;
+            if (card.hole != _lapHole) {
+                newLap(s);
+                writeFields();
+            }
+            buzz(1);
         }
     }
 
@@ -143,7 +151,8 @@ class Round {
 
     function addStroke() as Void {
         // Nach einem Hinweis zählt der Ort des Schwungs, nicht der des Tastendrucks.
-        _marks.add(hint() && _hintPos != null ? _hintPos : _here);
+        // In der Pause wird nur nachgetragen, dann ist der Ort unbekannt.
+        _marks.add(state == PAUSED ? null : hint() && _hintPos != null ? _hintPos : _here);
         card.add();
         _hintAt = null;
         _note = null;
@@ -173,16 +182,21 @@ class Round {
             return;
         }
         var s = _session;
-        if (s != null && state == RUNNING) {
-            s.addLap();
-        }
         card.hole = hole;
+        if (s != null && state == RUNNING) {
+            newLap(s);
+        }
         _marks = [] as Array<Array<Double>?>;
         _hintAt = null;
         writeFields();
         if (state == RUNNING) {
             buzz(1);
         }
+    }
+
+    private function newLap(s as Session) as Void {
+        s.addLap();
+        _lapHole = card.hole;
     }
 
     function setSwingMode(mode as Number) as Void {
@@ -263,8 +277,8 @@ class Round {
         var total = card.total();
         (_fTotal as Field).setData(total);
         (_fHole as Field).setData(card.hole);
-        (_fLapHole as Field).setData(card.hole);
-        (_fLapStrokes as Field).setData(card.strokes(card.hole));
+        (_fLapHole as Field).setData(_lapHole);
+        (_fLapStrokes as Field).setData(card.strokes(_lapHole));
         (_fSum as Field).setData(total);
         (_fCard as Field).setData(card.text());
     }
