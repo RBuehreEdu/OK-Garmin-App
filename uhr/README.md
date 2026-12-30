@@ -12,9 +12,11 @@ Die Tasten sind belegt wie bei Garmins Laufen-Aktivität:
 | BACK/LAP | App schließen | nächste Bahn |
 | UP | Startbahn vor | Schlag zählen |
 | DOWN | Startbahn zurück | letzten Schlag entfernen |
-| UP lang | Schwung-Hinweis einstellen | Menü |
+| UP lang | Menü: Anzeige und Schwung-Hinweis | Menü |
 
 In der Pause setzt START fort, BACK öffnet das Menü. Über „Bahnen und Schläge“ lässt sich jede Bahn nachträglich korrigieren.
+
+**Anzeige:** oben die Uhrzeit, in der Mitte Bahn, Schläge und Gesamtschläge, darunter Zeit und Strecke. Im Menü (UP lang) lässt sich zwischen „Raster“ und „Bahnen-Ring“ wechseln.
 
 **Schwung-Hinweis:** Bei einer starken Armbewegung vibriert die Uhr und fragt nach. Gezählt wird erst mit UP, weil Probeschwünge genauso aussehen. Putts und kurze Chips erkennt sie meist nicht. Die Schwellen in `SwingDetector.mc` sind Annahmen, noch nicht an echten Runden geeicht.
 
