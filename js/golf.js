@@ -42,11 +42,11 @@ export const shareOn = (track, course) =>
 
 const surface = (c) => c.outlines.reduce((n, r) => { const p = r.map(projector(r[0])); return n + Math.abs(p.reduce((m, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return m + x * b - a * y; }, 0)) / 2; }, 0);
 /** Platz, auf dem mindestens 60 % der Spur liegen. So zählt ein Spaziergang am Rand nicht als Runde.
-    Bei Gleichstand der kleinere: ein Kurzplatz liegt oft innerhalb einer großen Anlage. */
+    Ein Kurzplatz innerhalb einer großen Anlage gewinnt, wenn fast die ganze Spur auf ihm liegt. */
 export function courseFor(track, courses) {
-  let best = null, share = 0.6;
-  for (const c of courses) { const s = shareOn(track, c); if (s > share + 0.005 || (s >= share - 0.005 && s >= 0.6 && (!best || surface(c) < surface(best)))) { best = c; share = s; } }
-  return best;
+  const on = courses.map((c) => [shareOn(track, c), c]).filter(([s]) => s >= 0.6), inner = on.filter(([s]) => s >= 0.85);
+  if (inner.length) return inner.sort((a, b) => surface(a[1]) - surface(b[1]))[0][1];
+  return on.sort((a, b) => b[0] - a[0])[0]?.[1] ?? null;
 }
 
 /** Ebene Meter-Koordinaten rund um einen Bezugspunkt, Norden oben */
