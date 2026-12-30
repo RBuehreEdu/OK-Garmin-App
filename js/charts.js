@@ -169,7 +169,7 @@ export function spark(values, color) {
   return s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'spark', 'aria-hidden': 'true' }, s('path', { d: pathOf(pts), class: 'line', stroke: color }), s('circle', { cx: pts.at(-1)[0], cy: pts.at(-1)[1], r: 3, fill: color }));
 }
 
-const HEAT = ['rgba(255,255,255,.06)', '#0f4a96', '#2370cd', '#6aabf1', '#cce3fd'];
+const HEAT = ['rgba(255,255,255,.06)', '#4a3c14', '#8a6b14', '#d3a41f', '#ffe08a'];
 /** Ein Jahr als Kacheln, eine Spalte je Woche */
 export function yearHeat({ end, values, label, onPick }) {
   const from = weekStart(addDays(end, -364)), days = dayRange(from, end), max = [0, 40, 80, 120], cell = 15, weeks = Math.ceil(days.length / 7);

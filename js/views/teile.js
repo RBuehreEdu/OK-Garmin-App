@@ -13,4 +13,4 @@ export const activityRow = (a, ctx) => h('button', { class: 'zeile', type: 'butt
 export const bySport = (acts, value) => Object.entries(SPORTS).map(([key, s]) => ({ key, name: s.name, color: s.color, value: sum(acts.filter((a) => a.sport === key).map(value)) })).filter((p) => p.value > 0).sort((a, b) => b.value - a.value);
 export const sportParts = (obj) => Object.entries(SPORTS).map(([k, s]) => ({ name: s.name, color: s.color, value: obj[k] || 0 }));
 export const bars = (rows, unit) => { const max = Math.max(...rows.map((r) => r.value), 1e-9); return h('div', { class: 'balken' }, rows.map((r) => h('div', null, h('span', null, r.name), h('i', { style: { width: `${(r.value / max) * 100}%`, background: r.color } }), h('span', null, r.text ?? `${num(r.value)}${unit || ''}`)))); };
-export const ZONE_COLORS = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#1b64be'];
+export const ZONE_COLORS = ['#2f62b8', '#3f8dff', '#7fe3ff', '#ffcf33', '#ff4fb0'];
