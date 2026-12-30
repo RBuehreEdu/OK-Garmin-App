@@ -28,4 +28,8 @@
     <string id="FieldShots">Schläge</string>
     <string id="FieldHole">Bahn</string>
     <string id="FieldTotal">Schläge gesamt</string>
+    <string id="LabelTime">ZEIT</string>
+    <string id="LabelHole">BAHN</string>
+    <string id="LabelShots">SCHLÄGE</string>
+    <string id="LabelDistance">STRECKE</string>
 </strings>

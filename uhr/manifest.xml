@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="6f0c2d7ea4b94c51b0b8d3f1e29a7c64" type="watch-app" name="@Strings.AppName" entry="GolfApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.0.0" version="0.2.0">
+    <iq:application id="6f0c2d7ea4b94c51b0b8d3f1e29a7c64" type="watch-app" name="@Strings.AppName" entry="GolfApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.0.0" version="0.3.0">
         <iq:products>
             <iq:product id="fr255"/>
             <iq:product id="fr255m"/>

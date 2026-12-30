@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Timer;
@@ -11,7 +12,10 @@ function str(id as ResourceId) as String {
 }
 
 class RoundView extends WatchUi.View {
-    private const YELLOW = 0xFFFF00;
+    private const BLACK = Graphics.COLOR_BLACK;
+    private const GRAY = Graphics.COLOR_DK_GRAY;
+    // Matte Töne, die die 64-Farben-Anzeige ohne Raster darstellt
+    private const RING = [0x5555AA, 0x55AAAA, 0x55AA55, 0xAAAA55, 0xAA5555] as Array<Number>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
     private const CENTER = Graphics.TEXT_JUSTIFY_CENTER;
     private const RIGHT = Graphics.TEXT_JUSTIFY_RIGHT;
@@ -38,7 +42,7 @@ class RoundView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(BLACK, WHITE);
         dc.clear();
         dc.setAntiAlias(true);
         if (_round.state == Round.READY) {
@@ -59,43 +63,66 @@ class RoundView extends WatchUi.View {
 
     private function drawReady(dc as Dc) as Void {
         var ok = _round.gps >= Position.QUALITY_USABLE;
-        text(dc, 0.16f, Graphics.FONT_XTINY, ok ? WHITE : YELLOW,
+        text(dc, 0.16f, Graphics.FONT_XTINY, ok ? GRAY : BLACK,
             str(ok ? Rez.Strings.GpsOk : Rez.Strings.GpsWait));
-        text(dc, 0.32f, Graphics.FONT_SMALL, WHITE, str(Rez.Strings.StartHole));
-        text(dc, 0.54f, Graphics.FONT_NUMBER_HOT, YELLOW, _round.card.hole.toString());
+        text(dc, 0.32f, Graphics.FONT_SMALL, BLACK, str(Rez.Strings.StartHole));
+        text(dc, 0.54f, Graphics.FONT_NUMBER_HOT, BLACK, _round.card.hole.toString());
         var n = _round.currentNote();
-        text(dc, 0.82f, Graphics.FONT_XTINY, n == null ? WHITE : YELLOW,
+        text(dc, 0.82f, Graphics.FONT_XTINY, BLACK,
             str(n == null ? Rez.Strings.PressStart : n));
     }
 
-    //! Außen 18 Abschnitte: gespielte Bahnen gelb, die aktuelle weiß. Alle Maße für 260 Pixel Breite.
+    //! Außen 18 Abschnitte, ein Strich zeigt die aktuelle Bahn. Alle Maße für 260 Pixel Breite.
     private function drawPlay(dc as Dc) as Void {
         var info = Activity.getActivityInfo();
         var card = _round.card;
-        var c = dc.getWidth() / 2;
-        dc.setPenWidth(px(dc, 9));
-        for (var i = 0; i < card.HOLES; i++) {
-            var from = 88 - i * 20;
-            dc.setColor(i + 1 == card.hole ? WHITE : card.strokes(i + 1) > 0 ? YELLOW : Graphics.COLOR_DK_GRAY,
-                Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(c, c, c - px(dc, 6), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 16 + 360) % 360);
-        }
-        number(dc, 130, 42, Graphics.FONT_NUMBER_MILD, WHITE, clock(), CENTER);
-        at(dc, 86, 72, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.Hole), CENTER);
-        number(dc, 86, 102, Graphics.FONT_NUMBER_MILD, WHITE, card.hole.toString(), CENTER);
-        at(dc, 174, 72, Graphics.FONT_XTINY, YELLOW, str(Rez.Strings.FieldShots), CENTER);
-        number(dc, 174, 102, Graphics.FONT_NUMBER_MILD, WHITE, card.strokes(card.hole).toString(), CENTER);
-        dc.setColor(YELLOW, Graphics.COLOR_TRANSPARENT);
+        drawRing(dc, card.hole);
+        dc.setColor(GRAY, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
-        dc.drawLine(px(dc, 30), px(dc, 122), px(dc, 230), px(dc, 122));
-        number(dc, 130, 146, Graphics.FONT_NUMBER_MEDIUM, WHITE, duration(info), CENTER);
+        rule(dc, 44, 60, 216, 60);
+        rule(dc, 20, 121, 240, 121);
+        rule(dc, 130, 121, 130, 180);
+        rule(dc, 24, 180, 236, 180);
+        number(dc, 130, 40, Graphics.FONT_NUMBER_MILD, clock(), CENTER);
+        label(dc, 130, 71, Rez.Strings.LabelTime, CENTER);
+        number(dc, 130, 101, Graphics.FONT_NUMBER_MEDIUM, duration(info), CENTER);
+        label(dc, 78, 133, Rez.Strings.LabelHole, CENTER);
+        number(dc, 78, 161, Graphics.FONT_NUMBER_MILD, card.hole.toString(), CENTER);
+        label(dc, 182, 133, Rez.Strings.LabelShots, CENTER);
+        number(dc, 182, 161, Graphics.FONT_NUMBER_MILD, card.strokes(card.hole).toString(), CENTER);
+        // Name und Zahl der Strecke zusammen mittig
         var km = kilometers(info);
-        var half = (dc.getTextWidthInPixels(km, Graphics.FONT_NUMBER_MEDIUM)
-            + dc.getTextWidthInPixels("km", Graphics.FONT_XTINY)) * 130 / dc.getWidth() + 2;
-        number(dc, 130 - half, 188, Graphics.FONT_NUMBER_MEDIUM, YELLOW, km, LEFT);
-        at(dc, 130 + half, 196, Graphics.FONT_XTINY, YELLOW, "km", RIGHT);
+        var half = (dc.getTextWidthInPixels(km, Graphics.FONT_NUMBER_MILD)
+            + dc.getTextWidthInPixels(str(Rez.Strings.LabelDistance), Graphics.FONT_XTINY)) * 130 / dc.getWidth() + 4;
+        label(dc, 130 - half, 202, Rez.Strings.LabelDistance, LEFT);
+        number(dc, 130 + half, 201, Graphics.FONT_NUMBER_MILD, km, RIGHT);
         var state = status();
-        at(dc, 130, 222, Graphics.FONT_XTINY, state == null ? WHITE : YELLOW, state == null ? lastShot() : state, CENTER);
+        if (state == null) {
+            at(dc, 130, 227, Graphics.FONT_XTINY, GRAY, lastShot(), CENTER);
+            return;
+        }
+        // Hinweise weiß auf schwarz, damit sie ohne Farbe auffallen
+        var w = dc.getTextWidthInPixels(state, Graphics.FONT_XTINY) + px(dc, 16);
+        var h = px(dc, 20);
+        dc.setColor(BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle((dc.getWidth() - w) / 2, px(dc, 227) - h / 2, w, h, h / 2);
+        at(dc, 130, 227, Graphics.FONT_XTINY, WHITE, state, CENTER);
+    }
+
+    private function drawRing(dc as Dc, hole as Number) as Void {
+        var c = dc.getWidth() / 2;
+        var holes = _round.card.HOLES;
+        dc.setPenWidth(px(dc, 10));
+        for (var i = 0; i < holes; i++) {
+            var from = 89 - i * 20;
+            dc.setColor(RING[i * RING.size() / holes], Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(c, c, c - px(dc, 5), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 18 + 360) % 360);
+        }
+        var a = Math.toRadians(80 - (hole - 1) * 20);
+        dc.setColor(BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(px(dc, 6));
+        var r = c - px(dc, 18);
+        dc.drawLine(c + r * Math.cos(a), c - r * Math.sin(a), c + c * Math.cos(a), c - c * Math.sin(a));
     }
 
     //! Hinweis, der gerade wichtiger ist als die Meter
@@ -132,6 +159,14 @@ class RoundView extends WatchUi.View {
         return v * dc.getWidth() / 260;
     }
 
+    private function rule(dc as Dc, x1 as Number, y1 as Number, x2 as Number, y2 as Number) as Void {
+        dc.drawLine(px(dc, x1), px(dc, y1), px(dc, x2), px(dc, y2));
+    }
+
+    private function label(dc as Dc, x as Number, y as Number, id as ResourceId, side as TextJustification) as Void {
+        at(dc, x, y, Graphics.FONT_XTINY, BLACK, str(id), side);
+    }
+
     private function at(dc as Dc, x as Number, y as Number, font as FontDefinition, color as ColorType, s as String, side as TextJustification) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(px(dc, x), px(dc, y), font, s, side | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -139,10 +174,10 @@ class RoundView extends WatchUi.View {
 
     //! Ziffern sitzen in ihrer Schrift etwas tief. Ein Komma fehlt ihnen, deshalb bekommt der Punkt
     //! auf Deutsch einen kleinen Haken.
-    private function number(dc as Dc, x as Number, y as Number, font as FontDefinition, color as ColorType, s as String, side as TextJustification) as Void {
+    private function number(dc as Dc, x as Number, y as Number, font as FontDefinition, s as String, side as TextJustification) as Void {
         var h = dc.getFontHeight(font);
         var top = px(dc, y) - h / 9 - h / 2;
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(BLACK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(px(dc, x), top, font, s, side);
         var dot = s.find(".");
         if (dot == null || System.getDeviceSettings().systemLanguage != System.LANGUAGE_DEU) {
@@ -160,11 +195,11 @@ class RoundView extends WatchUi.View {
 
     private function drawDone(dc as Dc) as Void {
         var card = _round.card;
-        text(dc, 0.20f, Graphics.FONT_SMALL, WHITE,
+        text(dc, 0.20f, Graphics.FONT_SMALL, BLACK,
             str(_round.saved ? Rez.Strings.Saved : Rez.Strings.NotSaved));
-        text(dc, 0.48f, Graphics.FONT_NUMBER_HOT, YELLOW, card.total().toString());
-        text(dc, 0.68f, Graphics.FONT_SMALL, WHITE, str(Rez.Strings.Shots));
-        text(dc, 0.82f, Graphics.FONT_XTINY, WHITE,
+        text(dc, 0.48f, Graphics.FONT_NUMBER_HOT, BLACK, card.total().toString());
+        text(dc, 0.68f, Graphics.FONT_SMALL, BLACK, str(Rez.Strings.Shots));
+        text(dc, 0.82f, Graphics.FONT_XTINY, GRAY,
             card.played().toString() + " " + str(Rez.Strings.Holes));
     }
 

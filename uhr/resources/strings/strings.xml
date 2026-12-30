@@ -28,4 +28,8 @@
     <string id="FieldShots">Shots</string>
     <string id="FieldHole">Hole</string>
     <string id="FieldTotal">Total shots</string>
+    <string id="LabelTime">TIME</string>
+    <string id="LabelHole">HOLE</string>
+    <string id="LabelShots">SHOTS</string>
+    <string id="LabelDistance">DISTANCE</string>
 </strings>
