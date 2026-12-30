@@ -83,7 +83,7 @@ test('Zugang: Schlüssel geht nur an api.github.com, Fehler sind verständlich',
   await assert.rejects(fetchPrivate({ repo: 'a/b', token: 't' }, async () => new Response('', { status: 404 })), /keine Datei/);
 });
 
-import { courseFor, roundStats, inside } from '../js/golf.js';
+import { cleanCourse, courseFor, roundStats, inside } from '../js/golf.js';
 test('Golf: Runde auf dem Platz wird erkannt, Wanderung daneben nicht', () => {
   const { d } = setup();
   const golf = d.activities.filter((a) => a.sport === 'golf');
@@ -109,4 +109,12 @@ test('Pulszonen: Garmin-Werte gehen vor, ohne Höchstpuls keine Zonen', () => {
   assert.deepEqual(hrZones({ hrMax: 188 }).map((z) => [z.lo, z.hi]), [[94, 113], [114, 132], [133, 150], [151, 169], [170, 188]]);
   assert.deepEqual(hrZones({ hrMax: 185, zoneFloors: [100, 120, 140, 155, 170] })[1], { zone: 2, lo: 120, hi: 139 });
   assert.equal(hrZones({ hrMax: null }), null);
+});
+
+test('Bahnangaben bleiben erhalten, Bilder nur aus data/courses', () => {
+  const l = [[55, 4], [55.003, 4.001]], c = (image) => cleanCourse({ outlines: [[[55, 4], [55.01, 4], [55.01, 4.01]]], holes: [{ ref: 1, par: 4, hcp: 7, lengthM: 342, image, line: l }], streams: [l] });
+  const ok = c('data/courses/platz/bahn-1.webp');
+  assert.deepEqual([ok.holes[0].hcp, ok.holes[0].lengthM, ok.holes[0].image, ok.streams.length], [7, 342, 'data/courses/platz/bahn-1.webp', 1]);
+  for (const bad of ['https://example.com/a.webp', 'data/courses/../../x.webp', 'data/dashboard.json', undefined]) assert.equal(c(bad).holes[0].image, null);
+  assert.equal(roundStats([[55, 4], [55.003, 4.001]].map((p) => [...p, 0]), ok)[0].lengthM, 342);
 });

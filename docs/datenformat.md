@@ -27,11 +27,14 @@ Die Webseite liest eine Datei aus dem privaten Repository: `data/dashboard.json`
   "courses": [{
     "id": "platz", "name": "Mein Golfplatz", "source": "© OpenStreetMap-Mitwirkende",
     "outlines": [[[55.0, 4.0], [55.01, 4.0], [55.01, 4.01]]],
-    "holes": [{ "ref": 1, "par": 4, "line": [[55.0, 4.0], [55.003, 4.001]] }],
-    "fairways": [], "greens": [], "tees": [], "bunkers": [], "water": [], "woods": [], "paths": []
+    "holes": [{ "ref": 1, "par": 4, "hcp": 7, "lengthM": 342, "image": "data/courses/platz/bahn-1.webp", "line": [[55.0, 4.0], [55.003, 4.001]] }],
+    "fairways": [], "greens": [], "tees": [], "bunkers": [], "water": [], "woods": [], "paths": [],
+    "streams": [], "waterGuess": []
   }]
 }
 ```
+
+`hcp`, `lengthM` und `image` sind freiwillig. `image` zeigt auf ein Bild im privaten Daten-Repository unterhalb von `data/courses`, das die Webseite erst beim Öffnen der Bahn lädt. `streams` sind Bäche und Gräben als Linien, `waterGuess` Teiche, deren Lage nur ungefähr stimmt.
 
 ## Golf-Erkennung
 
