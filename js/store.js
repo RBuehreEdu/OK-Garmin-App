@@ -19,7 +19,7 @@ export function setAccess(access, remember) {
   write(session, KEY, null); write(local, KEY, null);
   return write(remember ? local : session, KEY, access);
 }
-export function clearAccess() { write(session, KEY, null); write(local, KEY, null); }
+export function clearAccess() { images.clear(); write(session, KEY, null); write(local, KEY, null); }
 export const getPrefs = () => read(local, PREFS);
 export const setPrefs = (p) => write(local, PREFS, p);
 
@@ -38,6 +38,21 @@ export async function fetchPrivate({ repo, token }, fetcher = fetch) {
   let raw;
   try { raw = await res.json(); } catch { throw new Error(`Die Datei ${PATH} ist beschädigt und konnte nicht gelesen werden.`); }
   return raw;
+}
+
+const images = new Map();
+/** Bild aus dem privaten Daten-Repository als data:-Adresse, je Besuch nur einmal geladen */
+export function fetchImage(path, fetcher = fetch) {
+  const access = getAccess();
+  if (!access?.token) return Promise.reject(new Error('Nicht angemeldet'));
+  const key = `${access.repo}/${path}`;
+  if (!images.has(key)) {
+    const load = fetcher(`https://api.github.com/repos/${access.repo}/contents/${path}`, { headers: { Authorization: `Bearer ${access.token}`, Accept: 'application/vnd.github.raw+json' }, referrerPolicy: 'no-referrer' })
+      .then((r) => { if (!r.ok) throw new Error(`GitHub antwortet mit Fehler ${r.status}`); return r.blob(); })
+      .then((b) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(new Blob([b], { type: `image/${path.split('.').pop().replace('jpg', 'jpeg')}` })); }));
+    load.catch(() => images.delete(key)); images.set(key, load);
+  }
+  return images.get(key);
 }
 
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));

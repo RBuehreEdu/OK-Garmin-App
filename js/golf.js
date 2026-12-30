@@ -4,7 +4,10 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isPoint = (p) => Array.isArray(p) && isNum(p[0]) && isNum(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
 const line = (l, min) => (Array.isArray(l) && l.length >= min && l.every(isPoint) ? l.map((p) => [p[0], p[1]]) : null);
 const areas = (list) => (Array.isArray(list) ? list.map((l) => line(l, 3)).filter(Boolean) : []);
-export const LAYERS = ['fairways', 'greens', 'tees', 'bunkers', 'water', 'woods', 'paths'];
+export const LAYERS = ['fairways', 'greens', 'tees', 'bunkers', 'water', 'woods', 'paths', 'streams', 'waterGuess'];
+const OPEN = ['paths', 'streams'];
+// Bilder liegen im privaten Daten-Repository, nur Pfade unterhalb von data/courses sind erlaubt.
+const IMAGE = /^data\/courses\/(?:[\w-]+\/)*[\w-]+\.(webp|png|jpg)$/;
 
 /** Spurpunkte: [Breite, Länge] oder [Breite, Länge, Sekunden seit Start] */
 export function cleanTrack(t) {
@@ -18,10 +21,10 @@ export function cleanCourse(c) {
   const outlines = areas(c.outlines);
   if (!outlines.length) return null;
   const holes = (Array.isArray(c.holes) ? c.holes : [])
-    .map((h) => ({ ref: Number(h?.ref), par: isNum(h?.par) ? h.par : null, line: line(h?.line, 2) }))
+    .map((h) => ({ ref: Number(h?.ref), par: isNum(h?.par) ? h.par : null, hcp: isNum(h?.hcp) ? h.hcp : null, lengthM: isNum(h?.lengthM) ? h.lengthM : null, image: IMAGE.test(h?.image) ? h.image : null, line: line(h?.line, 2) }))
     .filter((h) => Number.isInteger(h.ref) && h.ref > 0 && h.line).sort((a, b) => a.ref - b.ref);
   const o = { id: String(c.id ?? c.name ?? 'platz'), name: String(c.name || 'Golfplatz'), outlines, holes, source: String(c.source || '') };
-  for (const k of LAYERS) o[k] = k === 'paths' ? (Array.isArray(c[k]) ? c[k].map((l) => line(l, 2)).filter(Boolean) : []) : areas(c[k]);
+  for (const k of LAYERS) o[k] = OPEN.includes(k) ? (Array.isArray(c[k]) ? c[k].map((l) => line(l, 2)).filter(Boolean) : []) : areas(c[k]);
   return o;
 }
 
@@ -81,5 +84,5 @@ export function roundStats(track, course) {
     if (best && dt > 0 && dt < 900) seconds.set(best.ref, (seconds.get(best.ref) || 0) + dt);
   });
   const near = (q) => pts.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 45);
-  return holes.map((h) => ({ ref: h.ref, par: h.par, lengthM: Math.round(lengthOf(h.line, proj)), played: near(h.m[0]) && near(h.m.at(-1)), seconds: seconds.get(h.ref) || null }));
+  return holes.map((h) => ({ ref: h.ref, par: h.par, lengthM: h.lengthM ?? Math.round(lengthOf(h.line, proj)), played: near(h.m[0]) && near(h.m.at(-1)), seconds: seconds.get(h.ref) || null }));
 }
