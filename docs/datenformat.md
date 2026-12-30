@@ -55,3 +55,14 @@ Eine Einheit der Sportart `sonstiges` oder `golf` gilt als Golfrunde, wenn minde
   } }
 }
 ```
+
+## Gespeicherte Schwünge
+
+`data/schwuenge.json` schreibt die Webseite selbst, ein Eintrag je Schwung mit Vorschaubild und den wichtigsten Werten (Zeiten in Sekunden, Wege in cm, Winkel in Grad).
+
+```jsonc
+{ "schema": 1, "schwuenge": [{ "id": "20260501-abc123", "datum": "2026-05-01", "notiz": "Eisen 7", "art": "vorn", "lupe": 1,
+  "bild": "data:image/jpeg;base64,…", "bytes": 3200000, "werte": { "verhaeltnis": 3.1, "rueck": 0.84, "ab": 0.27 } }] }
+```
+
+`data/schwuenge/<id>.film` enthält `OKSW1\n`, die Länge des Kopfs (4 Byte, Big Endian), den Kopf als JSON (Körperpunkte je Bild, Positionen, Einstellungen, `laengen` der Bilder) und danach alle JPEG-Bilder hintereinander.

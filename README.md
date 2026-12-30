@@ -19,7 +19,7 @@ Dieses Repository ist **öffentlich**. Hier liegen nur die Webseite und erfunden
 - Echte Trainingsdaten, GPS-Spuren und Pläne von Golfplätzen gehören nur in das private Daten-Repository. Auch ein Platzplan verrät, wo jemand wohnt.
 - Die Webseite lädt die Daten erst nach dem Freischalten mit einem GitHub-Schlüssel, der nur für dieses eine Repository gilt. Er bleibt im Browser und geht nur an `api.github.com`. Die Content-Security-Policy in `index.html` sperrt alle anderen Ziele.
 - Eigene Golfeinträge (Schläge, Mitspieler, Handicap) stehen im Browser und, wenn der Schlüssel schreiben darf, als `data/golf.json` im privaten Daten-Repository. Mit Leserecht bleiben sie nur im Browser.
-- Golfvideos bleiben auf dem Gerät. Die Schwunganalyse öffnet sie nur im Browser und speichert weder Video noch Ergebnis.
+- Golfvideos werden nur im Browser ausgewertet. Erst „Speichern“ legt die Einzelbilder des Schwungs (ohne Ton) und die Ergebnisse unter `data/schwuenge` im privaten Daten-Repository ab, nach einer Prüfung, dass es privat ist. Das Originalvideo wird nie übertragen. Gelöschte Schwünge bleiben in der Git-Historie des Repositorys.
 - MediaPipe möchte Nutzungsdaten an `odml.pa.googleapis.com` senden. Die Content-Security-Policy verhindert das. `connect-src` darf deshalb nicht für fremde Ziele geöffnet werden.
 - Der Garmin-Schlüssel hat auf dieser Webseite nichts verloren. Er gehört als Secret in das Daten-Repository.
 
@@ -33,7 +33,9 @@ Dieses Repository ist **öffentlich**. Hier liegen nur die Webseite und erfunden
 
 `js/schwung-video.js` liest das Video Bild für Bild und erkennt die Körperpunkte: erst grob über das ganze Video, dann jedes Bild des gefundenen Schwungs. `js/schwung.js` rechnet ohne Browser und findet daraus Positionen, Messwerte und Hinweise. `js/views/schwung.js` zeigt alles an.
 
-`vendor/mediapipe` enthält unverändert `@mediapipe/tasks-vision` 1.5.0 (ohne Verweis auf die Source-Map) und das Modell `pose_landmarker_full` (float16, Version 1), beide unter Apache-2.0.
+`vendor/mediapipe` enthält unverändert `@mediapipe/tasks-vision` 1.5.0 (ohne Verweis auf die Source-Map) und die Modelle `pose_landmarker_full` für die Suche und `pose_landmarker_heavy` für die Vermessung (float16, Version 1), alles unter Apache-2.0. Vermessen wird im Bildmodus: Der Videomodus glättet über die Zeit, Hände und Beine hinken dann hinterher.
+
+`js/schwungarchiv.js` speichert und lädt Schwünge.
 
 ## Entwickeln
 
