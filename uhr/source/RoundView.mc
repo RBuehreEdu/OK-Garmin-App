@@ -14,8 +14,8 @@ function str(id as ResourceId) as String {
 class RoundView extends WatchUi.View {
     private const BLACK = Graphics.COLOR_BLACK;
     private const GRAY = Graphics.COLOR_DK_GRAY;
-    // Regenbogen ab oben in matten Tönen der 64-Farben-Anzeige, je drei Bahnen
-    private const RING = [0xAA5555, 0xFFAA55, 0xAAAA55, 0x55AA55, 0x5555AA, 0xAA55AA] as Array<Number>;
+    // Regenbogen ab oben, je drei Bahnen. Volle Farben, weil die Uhr sie blasser zeigt als der Simulator.
+    private const RING = [0xFF0000, 0xFF5500, 0xFFAA00, 0x00AA00, 0x0055FF, 0xAA00AA] as Array<Number>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
     private const CENTER = Graphics.TEXT_JUSTIFY_CENTER;
     private const RIGHT = Graphics.TEXT_JUSTIFY_RIGHT;
