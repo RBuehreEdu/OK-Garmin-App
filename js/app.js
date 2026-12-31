@@ -92,6 +92,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ctx
 // Bleibt die Seite über Mitternacht offen, zählt ab dem Zurückkehren der neue Tag.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && todayKey() !== ctx.today) location.reload(); });
 
+// Neue Einheiten erscheinen von selbst: beim Zurückkehren und alle 10 Minuten bei offener Seite.
+let geprueft = Date.now();
+async function nachladen() {
+  const zugang = getAccess();
+  if (document.hidden || ctx.data.sample || !zugang?.token || Date.now() - geprueft < 5 * 60e3) return;
+  geprueft = Date.now();
+  try {
+    const raw = await fetchPrivate(zugang);
+    if (ctx.data.sample || raw.generatedAt === ctx.data.generatedAt) return;
+    ctx.data = normalize(raw, ctx.today); derive();
+    // Offene Fenster, Eingaben und die Videoanalyse nicht unterbrechen, dort zählt der neue Stand ab dem nächsten Wechsel
+    if (dialog.open || current() === 'golf' || main.querySelector('input:focus,select:focus')) return;
+    const y = scrollY; render(); scrollTo(0, y);
+  } catch { /* Der alte Stand bleibt sichtbar, der nächste Versuch folgt */ }
+}
+document.addEventListener('visibilitychange', nachladen);
+setInterval(nachladen, 10 * 60e3);
+
 setData(sampleData(ctx.today)); render();
 wetter(document.querySelector('.szene'), document.getElementById('animation'));
 const access = getAccess();
