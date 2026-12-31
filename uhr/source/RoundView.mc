@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Timer;
@@ -71,11 +72,11 @@ class RoundView extends WatchUi.View {
             str(n == null ? Rez.Strings.PressStart : n));
     }
 
-    //! Alle Maße für 260 Pixel Breite
+    //! Außen 18 Abschnitte, ein Strich zeigt die aktuelle Bahn. Alle Maße für 260 Pixel Breite.
     private function drawPlay(dc as Dc) as Void {
         var info = Activity.getActivityInfo();
         var card = _round.card;
-        drawRing(dc);
+        drawRing(dc, card.hole);
         dc.setColor(GRAY, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         rule(dc, 44, 60, 216, 60);
@@ -108,18 +109,20 @@ class RoundView extends WatchUi.View {
         at(dc, 130, 227, Graphics.FONT_XTINY, WHITE, state, CENTER);
     }
 
-    //! Außen 18 Abschnitte: gespielte Bahnen und die aktuelle farbig, offene grau
-    private function drawRing(dc as Dc) as Void {
+    private function drawRing(dc as Dc, hole as Number) as Void {
         var c = dc.getWidth() / 2;
-        var card = _round.card;
-        var holes = card.HOLES;
+        var holes = _round.card.HOLES;
         dc.setPenWidth(px(dc, 4));
         for (var i = 0; i < holes; i++) {
             var from = 89 - i * 20;
-            var filled = i + 1 == card.hole || card.strokes(i + 1) > 0;
-            dc.setColor(filled ? RING[i * RING.size() / holes] : Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(RING[i * RING.size() / holes], Graphics.COLOR_TRANSPARENT);
             dc.drawArc(c, c, c - px(dc, 3), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 18 + 360) % 360);
         }
+        var a = Math.toRadians(80 - (hole - 1) * 20);
+        dc.setColor(BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(px(dc, 6));
+        var r = c - px(dc, 12);
+        dc.drawLine(c + r * Math.cos(a), c - r * Math.sin(a), c + c * Math.cos(a), c - c * Math.sin(a));
     }
 
     //! Hinweis, der gerade wichtiger ist als die Meter
