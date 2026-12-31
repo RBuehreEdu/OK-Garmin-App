@@ -16,7 +16,7 @@ Die Tasten sind belegt wie bei Garmins Laufen-Aktivität:
 
 In der Pause setzt START fort, BACK öffnet das Menü. Über „Bahnen und Schläge“ lässt sich jede Bahn nachträglich korrigieren.
 
-**Anzeige:** schwarz auf weiß in Feldern wie bei Garmins Laufen: Uhrzeit, Zeit, Bahn und Schläge dieser Bahn, unten Strecke und Meter seit dem letzten Schlag. Außen liegen 18 blasse Abschnitte für die Bahnen in Regenbogenfarben, ein schwarzer Strich zeigt die aktuelle.
+**Anzeige:** schwarz auf weiß in Feldern wie bei Garmins Laufen: Uhrzeit, Zeit, Bahn und Schläge dieser Bahn, unten Strecke und Meter seit dem letzten Schlag. Außen liegt ein schmaler Ring aus 18 Abschnitten, der sich Bahn für Bahn in matten Regenbogenfarben füllt. Offene Bahnen und Bahnen ohne Schlag bleiben grau.
 
 **Schwung-Hinweis:** Bei einer starken Armbewegung vibriert die Uhr und fragt nach. Gezählt wird erst mit UP, weil Probeschwünge genauso aussehen. Putts und kurze Chips erkennt sie meist nicht. Die Schwellen in `SwingDetector.mc` sind Annahmen, noch nicht an echten Runden geeicht.
 

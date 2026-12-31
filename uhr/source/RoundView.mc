@@ -1,7 +1,6 @@
 import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Timer;
@@ -14,8 +13,8 @@ function str(id as ResourceId) as String {
 class RoundView extends WatchUi.View {
     private const BLACK = Graphics.COLOR_BLACK;
     private const GRAY = Graphics.COLOR_DK_GRAY;
-    // Regenbogen ab oben, blasseste Töne der 64-Farben-Anzeige, je drei Bahnen
-    private const RING = [0xFFAAAA, 0xFFFFAA, 0xAAFFAA, 0xAAFFFF, 0xAAAAFF, 0xFFAAFF] as Array<Number>;
+    // Regenbogen ab oben in matten Tönen der 64-Farben-Anzeige, je drei Bahnen
+    private const RING = [0xAA5555, 0xFFAA55, 0xAAAA55, 0x55AA55, 0x5555AA, 0xAA55AA] as Array<Number>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
     private const CENTER = Graphics.TEXT_JUSTIFY_CENTER;
     private const RIGHT = Graphics.TEXT_JUSTIFY_RIGHT;
@@ -72,11 +71,11 @@ class RoundView extends WatchUi.View {
             str(n == null ? Rez.Strings.PressStart : n));
     }
 
-    //! Außen 18 Abschnitte, ein Strich zeigt die aktuelle Bahn. Alle Maße für 260 Pixel Breite.
+    //! Alle Maße für 260 Pixel Breite
     private function drawPlay(dc as Dc) as Void {
         var info = Activity.getActivityInfo();
         var card = _round.card;
-        drawRing(dc, card.hole);
+        drawRing(dc);
         dc.setColor(GRAY, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         rule(dc, 44, 60, 216, 60);
@@ -109,20 +108,18 @@ class RoundView extends WatchUi.View {
         at(dc, 130, 227, Graphics.FONT_XTINY, WHITE, state, CENTER);
     }
 
-    private function drawRing(dc as Dc, hole as Number) as Void {
+    //! Außen 18 Abschnitte: gespielte Bahnen und die aktuelle farbig, offene grau
+    private function drawRing(dc as Dc) as Void {
         var c = dc.getWidth() / 2;
-        var holes = _round.card.HOLES;
-        dc.setPenWidth(px(dc, 10));
+        var card = _round.card;
+        var holes = card.HOLES;
+        dc.setPenWidth(px(dc, 4));
         for (var i = 0; i < holes; i++) {
             var from = 89 - i * 20;
-            dc.setColor(RING[i * RING.size() / holes], Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(c, c, c - px(dc, 5), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 18 + 360) % 360);
+            var filled = i + 1 == card.hole || card.strokes(i + 1) > 0;
+            dc.setColor(filled ? RING[i * RING.size() / holes] : Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(c, c, c - px(dc, 3), Graphics.ARC_CLOCKWISE, (from + 360) % 360, (from - 18 + 360) % 360);
         }
-        var a = Math.toRadians(80 - (hole - 1) * 20);
-        dc.setColor(BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(px(dc, 6));
-        var r = c - px(dc, 18);
-        dc.drawLine(c + r * Math.cos(a), c - r * Math.sin(a), c + c * Math.cos(a), c - c * Math.sin(a));
     }
 
     //! Hinweis, der gerade wichtiger ist als die Meter
