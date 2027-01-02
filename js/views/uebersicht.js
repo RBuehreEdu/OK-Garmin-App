@@ -26,6 +26,8 @@ export function uebersicht(ctx) {
   const { data, plan, settings, today } = ctx, acts = ctx.inRange(data.activities), last = data.days.at(-1);
   const split = bySport(acts, (a) => a.durationS).map((p) => ({ ...p, text: dur(p.value) }));
   const weeks = weekly(data.activities, addDays(today, -Math.max(83, Math.min(ctx.range, 180))), today, (a) => a.load), avg = mean(weeks.slice(0, -1).map((w) => w.total));
+  // Bei einer Woche zeigt das Diagramm einzelne Tage statt Wochen
+  const daily = ctx.range === 7, loads = daily ? Array.from({ length: 7 }, (_, i) => { const day = addDays(today, i - 6), by = {}; for (const a of data.activities) if (a.date === day) by[a.sport] = (by[a.sport] || 0) + (a.load || 0); return { day, total: sum(Object.values(by)), bySport: by }; }) : weeks.map((w) => ({ ...w, day: w.week }));
   const t = plan.week[0], left = settings.date ? diffDays(today, settings.date) : null;
   const vital = (label, key, unit, digits, good) => {
     const vals = data.days.slice(-14).map((d) => d[key]), b = baseline(data.days.map((d) => d[key])).at(-1), v = last[key];
@@ -40,9 +42,9 @@ export function uebersicht(ctx) {
       tile('Aufteilung nach Sportart', { note: 'Trainingszeit im Zeitraum', table: () => ({ head: ['Sportart', 'Zeit'], rows: split.map((p) => [p.name, p.text]) }) },
         split.length ? h('div', { class: 'ring-row' }, donut({ parts: split, center: num(sum(split.map((p) => p.value)) / 3600), sub: 'Stunden', label: 'Trainingszeit nach Sportart' }),
           h('ul', null, split.map((p) => h('li', null, h('span', { class: 'key', style: { background: p.color } }), p.name, h('b', null, p.text), h('span', null, `${num((p.value / sum(split.map((x) => x.value))) * 100)} %`))))) : empty('Keine Einheiten in diesem Zeitraum.')),
-      tile('Belastung pro Woche', { note: `Im Schnitt ${num(avg)} pro Woche`, table: () => ({ head: ['Woche ab', 'Belastung'], rows: weeks.toReversed().map((w) => [dShort(w.week), num(w.total)]) }) },
+      tile(daily ? 'Belastung pro Tag' : 'Belastung pro Woche', { note: daily ? `${num(sum(loads.map((d) => d.total)))} in den letzten 7 Tagen` : `Im Schnitt ${num(avg)} pro Woche`, table: () => ({ head: [daily ? 'Tag' : 'Woche ab', 'Belastung'], rows: loads.toReversed().map((w) => [dShort(w.day), num(w.total)]) }) },
         h('div', { class: 'zahlen' }, figure('Diese Woche', num(weeks.at(-1).total), `Ziel ${num(plan.target)}`)),
-        columnChart({ label: 'Belastung pro Woche nach Sportart', height: 118, columns: weeks.map((w, i) => ({ title: `Woche ab ${dShort(w.week)}`, tick: dShort(w.week), soft: i === weeks.length - 1, parts: sportParts(w.bySport) })) })),
+        columnChart({ label: `Belastung pro ${daily ? 'Tag' : 'Woche'} nach Sportart`, height: 118, columns: loads.map((w, i) => ({ title: daily ? dShort(w.day) : `Woche ab ${dShort(w.day)}`, tick: dShort(w.day), soft: !daily && i === loads.length - 1, parts: sportParts(w.bySport) })) })),
       tile('Dein Körper heute', { span: 'w8', note: 'Kurve: letzte 14 Tage' }, h('div', { class: 'vital' }, vital('Schlaf', 'sleepS', 'h', 0), vital('HRV in der Nacht', 'hrv', 'ms', 0), vital('Ruhepuls', 'restHr', 'Schläge/min', 0, 'low'), vital('Body Battery, Höchstwert', 'bbHigh', 'von 100', 0))),
       tile(t.type === 'ruhe' ? 'Heute: Ruhetag' : `Heute: ${t.name}`, { note: t.reason }, t.type === 'ruhe' ? null : h('div', { class: 'zahlen' }, figure('Dauer', num(t.minutes), 'min'), figure('Belastung', num(t.load))), h('a', { class: 'knopf haupt', href: '#training' }, 'Trainingsplan ansehen')),
     ),

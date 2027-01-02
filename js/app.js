@@ -45,7 +45,7 @@ const stamp = (t) => (t && !Number.isNaN(Date.parse(t)) ? `Stand: ${new Intl.Dat
 const current = () => (Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'uebersicht');
 function render() {
   hideTip();
-  ctx.rangeName = { 30: '30 Tagen', 90: '90 Tagen', 180: '6 Monaten', 365: '1 Jahr' }[ctx.range];
+  ctx.rangeName = { 7: '7 Tagen', 30: '30 Tagen', 90: '90 Tagen', 180: '6 Monaten', 365: '1 Jahr' }[ctx.range];
   const view = current(); document.body.dataset.reiter = view;
   const focus = document.activeElement, where = main.contains(focus) ? [...main.querySelectorAll('button,select,input,a')].indexOf(focus) : -1;
   tabs.replaceChildren(...Object.entries(VIEWS).map(([k, [name]]) => h('a', { href: `#${k}`, 'aria-current': k === view ? 'page' : null }, icon(k), name)));
