@@ -5,8 +5,7 @@
     <string id="PressStart">START zum Loslegen</string>
     <string id="GpsWait">GPS wird gesucht</string>
     <string id="GpsOk">GPS bereit</string>
-    <string id="Total">Gesamt</string>
-    <string id="FromLast">vom letzten Schlag</string>
+    <string id="FromLast">seit Schlag</string>
     <string id="SwingSeen">Schwung? UP zählt</string>
     <string id="Removed">Schlag entfernt</string>
     <string id="Paused">Pause</string>
@@ -29,4 +28,8 @@
     <string id="FieldShots">Schläge</string>
     <string id="FieldHole">Bahn</string>
     <string id="FieldTotal">Schläge gesamt</string>
+    <string id="LabelTime">ZEIT</string>
+    <string id="LabelHole">BAHN</string>
+    <string id="LabelShots">SCHLÄGE</string>
+    <string id="LabelDistance">STRECKE</string>
 </strings>
