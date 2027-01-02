@@ -3,7 +3,7 @@ import { h, dot } from '../dom.js';
 import { SPORTS, sportOf, dShort, dur, km, num } from '../format.js';
 import { sum } from '../metrics.js';
 
-export const RANGES = [[30, '30 Tage'], [90, '90 Tage'], [180, '6 Monate'], [365, '1 Jahr']];
+export const RANGES = [[7, '7 Tage'], [30, '30 Tage'], [90, '90 Tage'], [180, '6 Monate'], [365, '1 Jahr']];
 export const segment = (label, options, value, onPick) => h('div', { class: 'seg', role: 'group', 'aria-label': label }, options.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === value), onclick: () => onPick(v) }, t)));
 export const rangePicker = (ctx) => segment('Zeitraum', RANGES, ctx.range, ctx.setRange);
 export const head = (title, sub, ...controls) => h('div', { class: 'kopf' }, h('div', null, h('h1', null, title), sub && h('p', null, sub)), controls.length ? h('div', { class: 'wahl' }, controls) : null);
